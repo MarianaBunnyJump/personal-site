@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /tools/
+Disallow: /pm/
+Disallow: /pm
+Disallow: /api/
 
-Sitemap: https://mariana.nikangd5300.workers.dev/sitemap.xml
+Sitemap: https://mariana66.xyz/sitemap.xml

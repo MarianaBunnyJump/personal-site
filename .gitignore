@@ -17,3 +17,8 @@ desktop.ini
 test-*.png
 test-*.html
 *-test.png
+
+# PM 本地调试数据与密钥
+.pmdata/
+pm-server/.env
+*.log

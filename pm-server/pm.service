@@ -1,0 +1,19 @@
+[Unit]
+Description=Mariana PM backend (private)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+EnvironmentFile=/etc/mariana-pm.env
+ExecStart=/usr/local/bin/node /opt/mariana-pm/server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/mariana-pm
+
+[Install]
+WantedBy=multi-user.target

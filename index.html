@@ -5,16 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mariana · 游戏开发 × 全栈作品集</title>
   <meta name="description" content="Mariana 的个人网站 —— Unity / VR / 桌面游戏作品，与 10+ 独立开发的全栈工具，全部真实可体验。" />
-  <!-- ══ 分享/SEO 元信息 ══
-       ★ 部署后把下面 4 处 https://mariana.nikangd5300.workers.dev
-         换成你的正式域名（Vercel 域名或自定义域名），共 og:url / og:image / canonical / JSON-LD -->
-  <link rel="canonical" href="https://mariana.nikangd5300.workers.dev/" />
+  <!-- ══ 分享/SEO 元信息（正式域名 mariana66.xyz）══ -->
+  <link rel="canonical" href="https://mariana66.xyz/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="mariana.dev" />
   <meta property="og:title" content="Mariana · 游戏开发 × 全栈作品集" />
   <meta property="og:description" content="Unity / VR / 桌面游戏作品，与 10+ 独立开发的全栈工具 —— 从想法到上线，全流程一人闭环。" />
-  <meta property="og:url" content="https://mariana.nikangd5300.workers.dev/" />
-  <meta property="og:image" content="https://mariana.nikangd5300.workers.dev/og-image.png" />
+  <meta property="og:url" content="https://mariana66.xyz/" />
+  <meta property="og:image" content="https://mariana66.xyz/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Mariana 个人作品集 —— 用代码，把想法变成能用的东西" />
@@ -22,7 +20,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mariana · 游戏开发 × 全栈作品集" />
   <meta name="twitter:description" content="Unity / VR / 桌面游戏作品，与 10+ 独立开发的全栈工具 —— 从想法到上线，全流程一人闭环。" />
-  <meta name="twitter:image" content="https://mariana.nikangd5300.workers.dev/og-image.png" />
+  <meta name="twitter:image" content="https://mariana66.xyz/og-image.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -32,7 +30,7 @@
       "name": "Mariana",
       "jobTitle": "游戏开发 × 全栈",
       "description": "Unity / VR / 桌面游戏开发，独立完成 10+ 全栈工具与应用",
-      "url": "https://mariana.nikangd5300.workers.dev/",
+      "url": "https://mariana66.xyz/",
       "sameAs": [
         "https://github.com/MarianaBunnyJump",
         "https://blog.csdn.net/weixin_71572744"
@@ -64,7 +62,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=19" />
 </head>
 <body>
   <!-- 无障碍：键盘用户跳过导航直达内容 -->
@@ -86,9 +84,12 @@
     <div class="nav-inner">
       <a href="/" class="logo" data-nav><i></i><span>mariana.dev</span></a>
       <nav class="nav-links" id="navLinks">
+        <span class="nav-ind" id="navInd" aria-hidden="true"></span>
         <a href="/" class="nav-link" data-nav data-page="home">首页</a>
         <a href="/games" class="nav-link" data-nav data-page="games">游戏作品</a>
         <a href="/tools" class="nav-link" data-nav data-page="tools">日常工具</a>
+        <a href="/notes" class="nav-link" data-nav data-page="notes">开发手记</a>
+        <a href="/pm/" class="nav-link">个人PM</a>
         <a href="/about" class="nav-link" data-nav data-page="about">关于</a>
       </nav>
       <div class="nav-actions">
@@ -135,6 +136,10 @@
           <span class="settings-label">编辑模式</span>
           <button type="button" class="switch" id="editSwitch" role="switch" aria-checked="false" aria-label="编辑模式"><i></i></button>
         </div>
+        <div class="settings-group settings-row">
+          <span class="settings-label">小猫 🐱</span>
+          <button type="button" class="switch" id="catSwitch" role="switch" aria-checked="true" aria-label="网页小猫"><i></i></button>
+        </div>
         <button type="button" class="settings-reset" id="settingsReset">恢复默认</button>
       </div>
     </div>
@@ -145,16 +150,27 @@
     <!-- ========== 首页 ========== -->
     <section class="page active" id="page-home">
       <div class="hero-band">
-        <svg class="contours" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <path d="M-40 120 C180 70 340 160 560 110 S940 60 1240 110"/>
-          <path d="M-40 210 C200 160 360 260 580 200 S960 140 1240 200"/>
-          <path d="M-40 300 C220 250 380 360 600 290 S980 230 1240 290"/>
-          <path d="M-40 390 C240 340 400 460 620 380 S1000 320 1240 380"/>
-          <path d="M-40 480 C260 430 420 560 640 470 S1020 410 1240 470"/>
+        <!-- 深空霓虹背景三层：星云 → 星点 → 网格 -->
+        <img class="hero-bg hero-bg-nebula" src="assets/neon/nebula-bg.svg" alt="" aria-hidden="true">
+        <img class="hero-bg hero-bg-stars"  src="assets/neon/starfield.svg" alt="" aria-hidden="true">
+        <img class="hero-bg hero-bg-grid"   src="assets/neon/grid-floor.svg" alt="" aria-hidden="true">
+        <!-- 鼠标光晕跟随 -->
+        <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+        <!-- 流星 -->
+        <svg class="meteor" viewBox="0 0 1440 900" aria-hidden="true">
+          <defs>
+            <linearGradient id="meteorGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line class="meteor-line" x1="1100" y1="80" x2="1000" y2="200"
+                stroke="url(#meteorGrad)" stroke-width="2" stroke-linecap="round"/>
         </svg>
+        <img class="contours" src="assets/neon/contours-glow.svg" alt="" aria-hidden="true">
         <div class="main hero-inner">
           <div>
-            <p class="kicker">OPEN TO WORK · PORTFOLIO · TOOLBOX</p>
+            <p class="kicker" id="kickerText">OPEN TO WORK · PORTFOLIO · TOOLBOX</p>
             <h1 class="hero-title">用代码，把想法<br /><span class="grad">变成能用的东西</span></h1>
             <p class="hero-sub">
               我是 Mariana，一名 Unity 程序员，也喜欢折腾 Web 全栈。
@@ -173,8 +189,8 @@
             </div>
           </div>
           <div class="iso" aria-hidden="true">
-            <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div>
-            <div class="core">M</div>
+            <img class="orbits" src="assets/neon/orbits.svg" alt="">
+            <img class="core"   src="assets/neon/orb-core.svg" alt="">
             <span class="tag t1">Unity / C#</span>
             <span class="tag t2">XR / VR</span>
             <span class="tag t3">Web 全栈</span>
@@ -183,9 +199,9 @@
         </div>
         <div class="main">
           <div class="hero-stats">
-            <div class="stat"><span class="stat-num">10</span><span class="stat-label">自研工具 &amp; 应用</span></div>
-            <div class="stat"><span class="stat-num">4</span><span class="stat-label">游戏作品</span></div>
-            <div class="stat"><span class="stat-num">6</span><span class="stat-label">覆盖平台</span></div>
+            <div class="stat"><span class="stat-num" data-target="10">10</span><span class="stat-label">自研工具 &amp; 应用</span></div>
+            <div class="stat"><span class="stat-num" data-target="4">4</span><span class="stat-label">游戏作品</span></div>
+            <div class="stat"><span class="stat-num" data-target="6">6</span><span class="stat-label">覆盖平台</span></div>
           </div>
         </div>
       </div>
@@ -292,14 +308,10 @@
       </div>
 
       <div class="rule-contour" aria-hidden="true">
-        <svg viewBox="0 0 1200 70" preserveAspectRatio="none">
-          <path d="M0 18 C200 6 360 28 600 16 S980 8 1200 18"/>
-          <path d="M0 38 C220 26 380 48 620 36 S1000 28 1200 38"/>
-          <path d="M0 58 C240 46 400 68 640 56 S1020 48 1200 58"/>
-        </svg>
+        <img src="assets/neon/rule-glow.svg" alt="">
       </div>
       <footer class="footer">
-        <p>Built with ♥ by Mariana · 本站无追踪 · 所有工具独立开发</p>
+        <p>Built with ♥ by Mariana · 本站无追踪 · 所有工具独立开发 · <button type="button" id="fishCount" class="fish-btn" title="摸鱼计数器">已摸鱼 <b>0</b> 次 🐟</button></p>
         <p class="footer-sub">© <span data-year>2026</span> mariana.dev</p>
       </footer>
     </section>
@@ -311,50 +323,24 @@
         <h1 class="page-title">游戏作品</h1>
         <p class="page-desc">Unity / VR / 桌面游戏 —— 从玩法原型到发布版本，正在慢慢把坑都填上。</p>
       </div>
-      <div class="works-list" style="margin-top:32px">
-        <article class="work-card">
-          <div class="work-cover" style="--cover:linear-gradient(128deg,#6FA8FF,#1443C4)">VR</div>
-          <div class="work-info">
-            <span class="tag">UNITY · XR</span>
-            <h3>Unity VR 交互项目</h3>
-            <p>使用 Timeline 编排多段交互序列，结合 XR Interaction Toolkit 实现手柄交互，并用 AVPro Video 播放 360° 视频，完成沉浸式 VR 体验流程。</p>
-            <span class="work-meta">Unity · C# · Timeline · XR Interaction Toolkit · AVPro Video</span>
-          </div>
-        </article>
-        <article class="work-card">
-          <div class="work-cover" style="--cover:linear-gradient(128deg,#3B78F0,#0A1E3C)">CPU</div>
-          <div class="work-info">
-            <span class="tag">WINDOWS 桌面游戏</span>
-            <h3>CPU Racer</h3>
-            <p>基于 .NET 8 自研的 2D 竞速游戏：Box2D 物理驱动赛车与碰撞，任务管理器联动、游戏内 Overlay、多语言本地化，已打包发布 v1.2.0 Windows 版。</p>
-            <span class="work-meta">C# · .NET 8 · Box2D · Vortice (DirectX) · SharpGen</span>
-          </div>
-        </article>
-        <article class="work-card">
-          <div class="work-cover" style="--cover:var(--grad-sea)">TCG</div>
-          <div class="work-info">
-            <span class="tag">UNITY · 开发中</span>
-            <h3>猫猫卡牌 · TCG 对战</h3>
-            <p>Unity 卡牌对战游戏：将 TCG Engine 的核心对战逻辑迁移到 GameFrameX 框架之上，独立规划英雄 / 法术 / 装备 / 秘密等 9 类卡牌体系与整套对战 UI 素材方案。</p>
-            <span class="work-meta">Unity · C# · GameFrameX · TCG Engine</span>
-          </div>
-        </article>
-        <article class="work-card">
-          <div class="work-cover" style="--cover:linear-gradient(128deg,#8FBEFF,#2B6DE8)">Party</div>
-          <div class="work-info">
-            <span class="tag">UNITY DEMO</span>
-            <h3>Kitchen Party · 派对烹饪</h3>
-            <p>派对烹饪玩法 Demo：订单 - 烹饪 - 出餐的完整玩法循环与双人协作机制，配合 Cinemachine 运镜，完整可玩。</p>
-            <span class="work-meta">Unity · C# · Cinemachine</span>
-          </div>
-        </article>
+      <!-- 游戏轮播：内容来自 js/main.js 顶部 GAMES 配置区 -->
+      <div class="g-show" id="gShow">
+        <div class="g-strip-wrap">
+          <div class="g-strip" id="gStrip" role="tablist" aria-label="作品切换"></div>
+        </div>
+        <div class="g-count-row">
+          <span class="g-hint">← → 或点击缩略图切换</span>
+          <span class="g-count" id="gCount" aria-live="polite">01 / 04</span>
+        </div>
+        <div class="g-main">
+          <button class="g-arrow" id="gPrev" type="button" aria-label="上一部作品">←</button>
+          <div class="g-media" id="gMedia"></div>
+          <button class="g-arrow" id="gNext" type="button" aria-label="下一部作品">→</button>
+        </div>
+        <div class="g-info" id="gInfo"></div>
       </div>
       <div class="rule-contour" aria-hidden="true">
-        <svg viewBox="0 0 1200 70" preserveAspectRatio="none">
-          <path d="M0 18 C200 6 360 28 600 16 S980 8 1200 18"/>
-          <path d="M0 38 C220 26 380 48 620 36 S1000 28 1200 38"/>
-          <path d="M0 58 C240 46 400 68 640 56 S1020 48 1200 58"/>
-        </svg>
+        <img src="assets/neon/rule-glow.svg" alt="">
       </div>
       <footer class="footer">
         <p>Built with ♥ by Mariana</p>
@@ -375,8 +361,19 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
           <input type="search" id="toolSearch" placeholder="搜索工具与应用…" autocomplete="off" aria-label="搜索工具与应用" />
         </div>
-        <div class="tools-tags" id="toolTags" aria-label="按标签筛选"></div>
+        <div class="tools-toolbar-right">
+          <div class="view-toggle" role="group" aria-label="视图切换">
+            <button type="button" id="viewGrid" class="vt-btn active" title="卡片视图" aria-label="卡片视图">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </button>
+            <button type="button" id="viewList" class="vt-btn" title="列表视图" aria-label="列表视图">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+          </div>
+          <div class="tools-tags" id="toolTags" aria-label="按标签筛选"></div>
+        </div>
       </div>
+      <div class="tools-recent" id="toolsRecent" hidden></div>
       <p class="tools-empty" id="toolsEmpty" hidden>没有匹配的工具或应用，换个关键词试试。</p>
 
       <h2 class="tools-sub" style="margin-top:32px">站内工具 <span class="tools-sub-hint">// 点开即用 · 点击卡片打开，↗ 新窗口打开</span></h2>
@@ -427,11 +424,35 @@
       <div class="tool-grid" id="extToolsGrid"></div>
 
       <div class="rule-contour" aria-hidden="true">
-        <svg viewBox="0 0 1200 70" preserveAspectRatio="none">
-          <path d="M0 18 C200 6 360 28 600 16 S980 8 1200 18"/>
-          <path d="M0 38 C220 26 380 48 620 36 S1000 28 1200 38"/>
-          <path d="M0 58 C240 46 400 68 640 56 S1020 48 1200 58"/>
-        </svg>
+        <img src="assets/neon/rule-glow.svg" alt="">
+      </div>
+      <footer class="footer">
+        <p>Built with ♥ by Mariana</p>
+        <p class="footer-sub">© <span data-year>2026</span> mariana.dev</p>
+      </footer>
+    </section>
+
+    <!-- ========== 开发手记 ========== -->
+    <section class="page" id="page-notes">
+      <div class="page-head">
+        <div class="sec-label">Dev Notes</div>
+        <h1 class="page-title">开发手记</h1>
+        <p class="page-desc">踩过的坑、学到的东西、随手的技术笔记 —— markdown 原文部署，站内直接阅读。</p>
+      </div>
+
+      <div id="notesList" class="notes-grid" style="margin-top:32px"></div>
+
+      <div id="notesView" hidden>
+        <button type="button" class="btn btn-ghost btn-sm" id="notesBack" style="margin:28px 0 18px">← 返回列表</button>
+        <div class="note-article">
+          <div class="note-article-meta" id="notesViewMeta"></div>
+          <h1 class="note-article-title" id="notesViewTitle"></h1>
+          <div class="md-body" id="notesBody"></div>
+        </div>
+      </div>
+
+      <div class="rule-contour" aria-hidden="true">
+        <img src="assets/neon/rule-glow.svg" alt="">
       </div>
       <footer class="footer">
         <p>Built with ♥ by Mariana</p>
@@ -527,11 +548,7 @@
         </div>
       </div>
       <div class="rule-contour" aria-hidden="true">
-        <svg viewBox="0 0 1200 70" preserveAspectRatio="none">
-          <path d="M0 18 C200 6 360 28 600 16 S980 8 1200 18"/>
-          <path d="M0 38 C220 26 380 48 620 36 S1000 28 1200 38"/>
-          <path d="M0 58 C240 46 400 68 640 56 S1020 48 1200 58"/>
-        </svg>
+        <img src="assets/neon/rule-glow.svg" alt="">
       </div>
       <footer class="footer">
         <p>Built with ♥ by Mariana</p>
@@ -587,6 +604,110 @@
        自托管 Umami / Plausible 的脚本（无 Cookie，不收集个人信息）
   <script defer src="https://your-analytics.example/script.js" data-website-id="xxxxxxxx"></script>
   -->
-  <script src="js/main.js?v=11"></script>
+  <!-- 编辑模式口令验证 -->
+  <div class="edit-modal" id="passModal" hidden>
+    <div class="edit-panel" role="dialog" aria-modal="true" aria-label="编辑者验证">
+      <div class="edit-panel-title">🔐 编辑者验证</div>
+      <label class="edit-field"><span>请输入编辑口令</span><input id="passInput" type="password" placeholder="Only Mariana knows 🤫" autocomplete="off" /></label>
+      <div class="edit-actions">
+        <span class="edit-spacer"></span>
+        <button type="button" class="edit-btn" id="passCancel">取消</button>
+        <button type="button" class="edit-btn primary" id="passOk">验证并开启编辑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷键帮助层（按 ? 唤起） -->
+  <div class="help-ov" id="helpOv" hidden>
+    <div class="help-panel" role="dialog" aria-modal="true" aria-label="快捷键速查">
+      <div class="help-title">快捷键速查 <kbd>Esc</kbd> 关闭</div>
+      <ul class="help-list">
+        <li><span>命令面板 / 搜索一切</span><span class="kbd-row"><kbd>Ctrl</kbd>+<kbd>K</kbd></span></li>
+        <li><span>切换页面</span><span class="kbd-row"><kbd>1</kbd>~<kbd>5</kbd></span></li>
+        <li><span>游戏页上一部 / 下一部</span><span class="kbd-row"><kbd>←</kbd><kbd>→</kbd></span></li>
+        <li><span>关闭工具浮层 / 弹窗</span><kbd>Esc</kbd></li>
+        <li><span>本速查表</span><kbd>?</kbd></li>
+      </ul>
+      <div class="help-tip">浏览器返回键 = 关闭打开的工具浮层</div>
+    </div>
+  </div>
+
+  <!-- 移动端底部导航 -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="移动端导航">
+    <a href="/" class="bn-item" data-nav data-page="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21h-6v-6h-6v6H3z"/></svg>
+      <span>首页</span>
+    </a>
+    <a href="/games" class="bn-item" data-nav data-page="games">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3M15.5 11.5h.01M18 13.5h.01"/></svg>
+      <span>游戏</span>
+    </a>
+    <a href="/tools" class="bn-item" data-nav data-page="tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v6M14.5 17h6"/></svg>
+      <span>工具</span>
+    </a>
+    <a href="/notes" class="bn-item" data-nav data-page="notes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+      <span>手记</span>
+    </a>
+    <a href="/about" class="bn-item" data-nav data-page="about">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5 8-5s6.5 1 8 5"/></svg>
+      <span>关于</span>
+    </a>
+  </nav>
+
+  <!-- 🐱 网页宠物猫（固定视口底部，蹦跳 + 可抚摸） -->
+  <div class="cat-pet" id="catPet" aria-hidden="false">
+    <span class="cat-bubble"></span>
+    <span class="cat-love">🐱 0</span>
+    <div class="cat-body">
+      <svg viewBox="0 0 120 96" width="96" height="77">
+        <!-- 尾巴 -->
+        <path class="cat-tail" d="M92 74 C110 70 114 52 103 42" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="103" cy="42" r="5.5" fill="var(--accent-strong)"/>
+        <!-- 身体 -->
+        <ellipse cx="58" cy="72" rx="33" ry="19" fill="var(--accent)"/>
+        <ellipse cx="55" cy="77" rx="19" ry="11" fill="#fff6ec"/>
+        <!-- 爪子 -->
+        <ellipse cx="36" cy="87" rx="8" ry="5" fill="var(--accent)"/>
+        <ellipse cx="76" cy="87" rx="8" ry="5" fill="var(--accent)"/>
+        <ellipse cx="47" cy="88" rx="6.5" ry="4" fill="#fff6ec"/>
+        <ellipse cx="63" cy="88" rx="6.5" ry="4" fill="#fff6ec"/>
+        <!-- 头 -->
+        <circle cx="44" cy="40" r="25" fill="var(--accent)"/>
+        <!-- 耳朵 -->
+        <path d="M22 27 L17 6 L38 16 Z" fill="var(--accent)"/>
+        <path d="M24 24.5 L21 12 L34 17.5 Z" fill="#ffb9c0"/>
+        <path d="M62 19 L73 3 L78 23 Z" fill="var(--accent)"/>
+        <path d="M64.5 20.5 L71 9.5 L74 21 Z" fill="#ffb9c0"/>
+        <!-- 额头条纹 -->
+        <g stroke="var(--accent-strong)" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.85">
+          <path d="M36 18 q1.5 6 0 9"/>
+          <path d="M44 15.5 q1.5 7 0 11"/>
+          <path d="M52 18 q1.5 6 0 9"/>
+        </g>
+        <!-- 嘴周白毛 -->
+        <ellipse cx="44" cy="49" rx="16" ry="10" fill="#fff6ec"/>
+        <!-- 眼睛 -->
+        <ellipse class="cat-eye" cx="34" cy="39" rx="4" ry="5.5" fill="#23292f"/>
+        <circle cx="35.6" cy="37" r="1.6" fill="#fff"/>
+        <ellipse class="cat-eye" cx="54" cy="39" rx="4" ry="5.5" fill="#23292f"/>
+        <circle cx="55.6" cy="37" r="1.6" fill="#fff"/>
+        <!-- 腮红 -->
+        <ellipse cx="25" cy="47" rx="4.2" ry="2.6" fill="#ffb9c0" opacity="0.85"/>
+        <ellipse cx="63" cy="47" rx="4.2" ry="2.6" fill="#ffb9c0" opacity="0.85"/>
+        <!-- 鼻子 + w 嘴 -->
+        <path d="M42 45.5 h5 l-2.5 3.2 z" fill="#ff9aa8"/>
+        <path class="cat-mouth" d="M42.5 51 q3 3 5.5 0 M48 51 q3 3 5.5 0" fill="none" stroke="#23292f" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- 胡须 -->
+        <g stroke="#23292f" stroke-width="1" opacity="0.45" stroke-linecap="round">
+          <path d="M22 50 L10 47"/><path d="M22 54 L10 55"/>
+          <path d="M66 50 L78 47"/><path d="M66 54 L78 55"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <script src="js/main.js?v=23"></script>
 </body>
 </html>

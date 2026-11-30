@@ -5,7 +5,7 @@
      · HTML / 主站 css / js（?v= 手动版本号）→ 网络优先，断网回退缓存
    更新方式：改了主站文件后，把下面 CACHE 版本号 +1 即可
    ============================================================ */
-var CACHE = "mariana-site-v2";
+var CACHE = "mariana-site-v16";
 
 var PRECACHE = [
   "/",
@@ -45,6 +45,7 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.pathname.indexOf("/api/") === 0) return;
 
   var isHashedAsset = /\/tools\/[^/]+\/assets\//.test(url.pathname);
   var isStaticFile = /\.(css|js|png|jpg|jpeg|svg|webp|ico|json)(\?|$)/.test(url.pathname + url.search);
@@ -75,7 +76,15 @@ self.addEventListener("fetch", function (e) {
       return res;
     }).catch(function () {
       return caches.match(req).then(function (hit) {
-        return hit || caches.match("/index.html");
+        if (hit) return hit;
+        /* 仅 SPA 路由回退到 index.html；
+           其他路径（如 games/<id>/ 游戏页）回退 index.html 会伪装成无样式首页，
+           这里返回明确的离线错误便于识别 */
+        var seg = url.pathname.replace(/^\/+|\/+$/g, "");
+        if (["", "games", "tools", "about", "notes"].indexOf(seg) !== -1) {
+          return caches.match("/index.html");
+        }
+        return new Response("offline", { status: 504, statusText: "Offline" });
       });
     })
   );

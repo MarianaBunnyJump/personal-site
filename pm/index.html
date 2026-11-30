@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>个人 PM · Mariana</title>
+<meta name="robots" content="noindex,nofollow,noarchive" />
+<meta name="theme-color" content="#2b6de8" />
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Unbounded:wght@400;600;800&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'" />
+<script>
+  /* 与主站一致的皮肤预应用，避免闪烁 */
+  (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem("mariana-site-settings") || "{}");
+      var root = document.documentElement;
+      var theme = s.theme === "dark" || s.theme === "light" ? s.theme : "ocean";
+      root.setAttribute("data-theme", theme);
+      var accents = ["sea", "teal", "blue", "violet", "rose", "amber", "green"];
+      root.setAttribute("data-accent", accents.indexOf(s.accent) !== -1 ? s.accent : "sea");
+      if (s.noGrid) root.classList.add("no-grid");
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="/css/style.css" />
+<style>
+  html, body { height: 100%; }
+  [hidden] { display: none !important; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .pm-shell { flex: 1; min-height: 0; display: flex; }
+  .pm-gate {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 24px; overflow: auto;
+  }
+  .gate-card {
+    width: min(400px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-shell);
+    box-shadow: var(--shadow);
+    padding: 34px 32px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .gate-card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: var(--grad-brand);
+  }
+  .gate-eyebrow {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
+    color: var(--text-faint); text-transform: uppercase; margin-bottom: 10px;
+  }
+  .gate-card h1 {
+    font-family: var(--f-display); font-size: 26px; line-height: 1.15;
+    margin: 0 0 8px; letter-spacing: -.02em; color: var(--text);
+  }
+  .gate-card p { margin: 0 0 22px; font-size: 13px; line-height: 1.7; color: var(--text-dim); }
+  .gate-field { position: relative; margin-bottom: 12px; }
+  .gate-input {
+    width: 100%; box-sizing: border-box;
+    padding: 13px 46px 13px 15px;
+    font-size: 15px; letter-spacing: .08em;
+    color: var(--text);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--r-btn);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .gate-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .gate-lock {
+    position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+    color: var(--text-faint); display: grid; place-items: center; pointer-events: none;
+  }
+  .gate-btn {
+    width: 100%; justify-content: center; padding: 12px 18px; font-size: 14px;
+  }
+  .gate-msg {
+    min-height: 18px; margin-top: 10px;
+    font-size: 12.5px; line-height: 1.5; color: var(--text-dim);
+  }
+  .gate-msg.err { color: #d94848; }
+  .gate-msg.ok { color: var(--accent); }
+  .gate-foot {
+    margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-size: 11.5px; line-height: 1.7; color: var(--text-faint);
+  }
+  .pm-frame-wrap { flex: 1; min-width: 0; background: #FAFAF7; }
+  .pm-frame { width: 100%; height: 100%; border: 0; display: block; background: #FAFAF7; }
+  .pm-logout { display: none; }
+  [data-theme="dark"] .pm-frame-wrap, [data-theme="dark"] .pm-frame { background: #101011; }
+  @media (max-width: 760px) {
+    .gate-card { padding: 28px 22px 22px; border-radius: 20px; }
+    .gate-card h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#pmShell">跳到主要内容</a>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="/" class="logo"><i></i><span>mariana.dev</span></a>
+    <nav class="nav-links" id="navLinks">
+      <span class="nav-ind" id="navInd" aria-hidden="true"></span>
+      <a href="/" class="nav-link">首页</a>
+      <a href="/games" class="nav-link">游戏作品</a>
+      <a href="/tools" class="nav-link">日常工具</a>
+      <a href="/notes" class="nav-link">开发手记</a>
+      <a href="/pm/" class="nav-link active" aria-current="page">个人PM</a>
+      <a href="/about" class="nav-link">关于</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn btn-ghost btn-sm pm-logout" id="logoutBtn">退出</button>
+      <button class="nav-burger" id="navBurger" aria-label="菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="pm-shell" id="pmShell">
+  <section class="pm-gate" id="gate">
+    <div class="gate-card">
+      <div class="gate-eyebrow">Private workspace</div>
+      <h1>个人 PM</h1>
+      <p>项目墙、任务、日历，只有拿得到口令的人能进。数据存在这台服务器上，不跟随浏览器。</p>
+      <form id="loginForm" autocomplete="off">
+        <div class="gate-field">
+          <input class="gate-input" id="pwd" name="pwd" type="password" inputmode="numeric"
+                 autocomplete="current-password" maxlength="32" placeholder="访问口令"
+                 aria-label="访问口令" spellcheck="false" />
+          <span class="gate-lock" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            </svg>
+          </span>
+        </div>
+        <button type="submit" class="btn btn-primary gate-btn" id="loginBtn">进入</button>
+      </form>
+      <div class="gate-msg" id="msg" role="status" aria-live="polite"></div>
+      <div class="gate-foot">私人模块，仅本人使用。不收录、不展示、不在站内搜索里出现。</div>
+    </div>
+  </section>
+
+  <section class="pm-frame-wrap" id="appWrap" hidden>
+    <iframe class="pm-frame" id="pmFrame" title="个人项目管理"></iframe>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var gate = document.getElementById("gate");
+  var appWrap = document.getElementById("appWrap");
+  var frame = document.getElementById("pmFrame");
+  var form = document.getElementById("loginForm");
+  var pwd = document.getElementById("pwd");
+  var btn = document.getElementById("loginBtn");
+  var msg = document.getElementById("msg");
+  var logoutBtn = document.getElementById("logoutBtn");
+  var loaded = false;
+
+  function say(text, kind) {
+    msg.textContent = text || "";
+    msg.className = "gate-msg" + (kind ? " " + kind : "");
+  }
+
+  function enter() {
+    gate.hidden = true;
+    appWrap.hidden = false;
+    logoutBtn.style.display = "inline-flex";
+    if (!loaded) {
+      frame.src = "/pm/app.html?v=1";
+      loaded = true;
+    }
+    try { frame.contentWindow.focus(); } catch (e) {}
+  }
+
+  function leave(notice) {
+    appWrap.hidden = true;
+    gate.hidden = false;
+    logoutBtn.style.display = "none";
+    frame.removeAttribute("src");
+    loaded = false;
+    if (notice) say(notice, "err");
+    setTimeout(function () { pwd.focus(); }, 60);
+  }
+
+  function session() {
+    fetch("/api/pm/session", { credentials: "same-origin", cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : { authed: false }; })
+      .then(function (d) {
+        if (d && d.authed) enter();
+        else {
+          if (/expired=1/.test(location.search)) say("登录已过期，请重新进入。", "err");
+          pwd.focus();
+        }
+      })
+      .catch(function () {
+        say("连不上服务器，请稍后再试。", "err");
+      });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = pwd.value.trim();
+    if (!v) { say("先输口令。", "err"); pwd.focus(); return; }
+    btn.disabled = true;
+    say("验证中…");
+    fetch("/api/pm/login", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: v })
+    })
+      .then(function (r) {
+        if (r.ok) { say("", ""); pwd.value = ""; enter(); return null; }
+        if (r.status === 429) {
+          return r.json().then(function (d) {
+            say("尝试次数过多，请 " + (d && d.retryAfter ? Math.ceil(d.retryAfter / 60) : 15) + " 分钟后再试。", "err");
+          });
+        }
+        if (r.status === 403) { say("当前网络不在允许名单里。", "err"); return null; }
+        say("口令不对。", "err");
+        return null;
+      })
+      .catch(function () { say("请求失败，检查一下网络。", "err"); })
+      .then(function () { btn.disabled = false; pwd.select(); });
+  });
+
+  logoutBtn.addEventListener("click", function () {
+    fetch("/api/pm/logout", { method: "POST", credentials: "same-origin" })
+      .catch(function () {})
+      .then(function () { leave("已退出。"); });
+  });
+
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin) return;
+    if (e.data && e.data.type === "pm:unauth") leave("登录已过期，请重新进入。");
+  });
+
+  var burger = document.getElementById("navBurger");
+  if (burger) {
+    burger.addEventListener("click", function () {
+      var links = document.getElementById("navLinks");
+      var open = links.classList.toggle("open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  /* 选中态高亮块：与主站一致，定位到「个人PM」 */
+  var navBox = document.getElementById("navLinks");
+  var ind = document.getElementById("navInd");
+  var indTarget = navBox && navBox.querySelector(".nav-link.active");
+  function moveInd() {
+    if (!ind || !indTarget) return;
+    ind.style.width = indTarget.offsetWidth + "px";
+    ind.style.transform = "translateX(" + indTarget.offsetLeft + "px)";
+  }
+  /* 定位时临时关掉过渡，避免高亮块从首页位置滑过来；定位完成再恢复 */
+  function placeInd() {
+    var ready = navBox && navBox.classList.contains("ready");
+    if (ready) navBox.classList.remove("ready");
+    moveInd();
+    if (ind) void ind.offsetWidth;
+    if (ready) navBox.classList.add("ready");
+  }
+  placeInd();
+  if (navBox) navBox.classList.add("ready");
+  window.addEventListener("load", placeInd);
+  window.addEventListener("resize", placeInd);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeInd);
+
+  session();
+})();
+</script>
+</body>
+</html>

@@ -12,7 +12,27 @@
      2. 要隐藏所有「需启动后端」的黄色提示：把下面的
         SHOW_BACKEND_NOTES 改成 false 即可，一次性全部隐藏
      ============================================================ */
-  var SHOW_BACKEND_NOTES = true;
+  var SHOW_BACKEND_NOTES = false;
+
+  /* ★ 编辑模式口令（防路人误开，纯前端拦截）
+     当前口令：Mariana1204 —— 再改口令：让 ZCode 换一个并重新生成这里的哈希 */
+  var EDITOR_PASS_HASH = "152cb6c8460a20";
+  var EDITOR_AUTH_KEY = "mariana-editor-auth";
+
+  function passHash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+  function isEditorAuthed() {
+    try { return localStorage.getItem(EDITOR_AUTH_KEY) === "1"; } catch (e) { return false; }
+  }
 
   var EXTERNAL_APPS = [
     {
@@ -23,7 +43,8 @@
       desc: "39 个数据源定时抓取、AI 相关性判定、WebSocket 实时推送，React 控制台 + 双 Android 客户端。",
       stack: "Node.js · Express · Socket.io · SQLite · React",
       tags: ["AI", "全栈", "监控"],
-      url: "http://localhost:8787",
+      url: "https://sentinel.mariana66.xyz",
+      enabled: false,
       backend: true,
       run: "sentinel-station 目录 · npm start（端口 8787）"
     },
@@ -35,7 +56,8 @@
       desc: "主题 / 文本 / PDF → AI 大纲 → 并发逐页生成 → 在线编辑，导出原生可编辑 PPTX（含演讲备注）。",
       stack: "FastAPI · LangGraph · React 19 · python-pptx",
       tags: ["AI", "全栈", "办公"],
-      url: "http://localhost:47600",
+      url: "https://ppt.mariana66.xyz",
+      enabled: false,
       backend: true,
       run: "PPT_Helper 目录 · make dev-api / dev-worker / dev-web（前端 47600）"
     },
@@ -47,7 +69,8 @@
       desc: "一句话 AI 修图：抠图、消除、替换，LangGraph 编排 + SAM / rembg，画布式编辑器。",
       stack: "FastAPI · LangGraph · React · react-konva",
       tags: ["AI", "全栈", "图像"],
-      url: "http://localhost:7302",
+      url: "https://labu.mariana66.xyz",
+      enabled: false,
       backend: true,
       run: "backend 目录 · uvicorn（端口 7302）+ docker compose 依赖"
     },
@@ -59,7 +82,8 @@
       desc: "想学什么，AI 出题闯关：游戏化答题、AI 复盘报告、错题本与徽章，小程序 + H5 双端。",
       stack: "Taro · React · FastAPI · MySQL",
       tags: ["AI", "全栈", "学习"],
-      url: "http://localhost:10086",
+      url: "https://learn.mariana66.xyz",
+      enabled: false,
       backend: true,
       run: "server 目录 · uvicorn（端口 8000）+ miniapp 目录起 H5"
     },
@@ -71,7 +95,8 @@
       desc: "yt-dlp 支持 1800+ 平台，抖音无水印，AI 总结 / 思维导图，账号与 VIP 体系。",
       stack: "Vue 3 · FastAPI · yt-dlp · SQLite",
       tags: ["工具", "下载"],
-      url: "http://localhost:8000",
+      url: "https://dl.mariana66.xyz",
+      enabled: false,
       backend: true,
       run: "backend 目录 · uvicorn（端口 8000，前后端同端口）"
     },
@@ -104,6 +129,77 @@
     pomodoro: { title: "惜时 · 番茄钟",    src: "tools/pomodoro/index.html", tags: ["效率", "专注"] },
     todo:     { title: "待办清单",         src: "tools/todo/index.html",     tags: ["效率", "待办"] }
   };
+
+  /* ============================================================
+     ★ 游戏作品数据区 —— 游戏页轮播的内容全部来自这里
+     改文案 / 加作品 / 补录屏链接，只需要编辑这个数组：
+       · video  : mp4 直链（有值自动变成 <video> 播放窗）
+       · poster : 封面图路径（有 video 时生效）
+       · links  : [{label, url}] 按钮列表，空数组则不显示按钮
+     ============================================================ */
+  var GAMES = [
+    {
+      id: "cpu",
+      cover: "CPU",
+      coverGrad: "linear-gradient(128deg,#3B78F0,#0A1E3C)",
+      tag: "WINDOWS 桌面游戏",
+      title: "CPU Racer",
+      meta: [".NET 8 · C#", "独立开发", "Box2D 物理", "v1.2.0 已发布"],
+      desc: "基于 .NET 8 自研的 2D 竞速游戏：Box2D 物理驱动赛车与碰撞，任务管理器联动、游戏内 Overlay、多语言本地化，已打包发布 Windows 版。",
+      stack: "C# · .NET 8 · Box2D · Vortice (DirectX) · SharpGen",
+      video: "", poster: "",
+      links: []
+    },
+    {
+      id: "vr",
+      cover: "VR",
+      coverGrad: "linear-gradient(128deg,#6FA8FF,#1443C4)",
+      tag: "UNITY · XR",
+      title: "Unity VR 交互项目",
+      meta: ["Unity · C#", "团队项目 · 程序", "XR Interaction Toolkit", "2024"],
+      desc: "使用 Timeline 编排多段交互序列，结合 XR Interaction Toolkit 实现手柄交互，并用 AVPro Video 播放 360° 视频，完成沉浸式 VR 体验流程。",
+      stack: "Unity · C# · Timeline · XR Interaction Toolkit · AVPro Video",
+      video: "", poster: "",
+      links: []
+    },
+    {
+      id: "tcg",
+      cover: "TCG",
+      coverGrad: "var(--grad-sea)",
+      tag: "UNITY · 开发中",
+      title: "猫猫卡牌 · TCG 对战",
+      meta: ["Unity · GameFrameX", "独立开发", "9 类卡牌体系", "开发中"],
+      desc: "Unity 卡牌对战游戏：将 TCG Engine 的核心对战逻辑迁移到 GameFrameX 框架之上，独立规划英雄 / 法术 / 装备 / 秘密等 9 类卡牌体系与整套对战 UI 素材方案。",
+      stack: "Unity · C# · GameFrameX · TCG Engine",
+      video: "", poster: "",
+      links: []
+    },
+    {
+      id: "kitchen",
+      cover: "Party",
+      coverGrad: "linear-gradient(128deg,#8FBEFF,#2B6DE8)",
+      tag: "UNITY DEMO",
+      title: "Kitchen Party · 派对烹饪",
+      meta: ["Unity · Cinemachine", "Demo · 双人协作", "订单-烹饪-出餐循环", "完整可玩"],
+      desc: "派对烹饪玩法 Demo：订单 - 烹饪 - 出餐的完整玩法循环与双人协作机制，配合 Cinemachine 运镜，完整可玩。",
+      stack: "Unity · C# · Cinemachine",
+      video: "", poster: "",
+      links: []
+    },
+    {
+      id: "neon",
+      cover: "NEON",
+      coverGrad: "linear-gradient(128deg,#3FE8CA,#0A1E3C)",
+      tag: "WEB · H5 小游戏",
+      title: "霓虹碎灯",
+      meta: ["Taro · Canvas 2D", "自研物理引擎", "弹弓发射 · 碎灯", "手机可玩"],
+      desc: "复刻超休闲游戏《Hit the Light》的 H5 小游戏：弹弓式后拉发射弹珠，穿透击碎霓虹灯管拼成的图案，12 个预置图案可随意切换，回弹/力度/速度可在设置里实时调。Taro 一套代码同时编译 H5 与微信小程序，游戏引擎与音效（WebAudio 合成）全部自研、零第三方依赖。",
+      stack: "TypeScript · Taro 4 · React 18 · Canvas 2D · WebAudio",
+      video: "", poster: "",
+      webgl: "games/neon/",
+      links: []
+    }
+  ];
 
   /* ---------- 描边图标库（viewBox 24 · 统一笔画） ---------- */
   var ICONS = {
@@ -192,6 +288,16 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
   }
 
+  /* ============================================================
+     ★ 开发手记数据区 —— 文章列表
+     写好的 .md 放 notes/ 目录，在这里加一行即可上线：
+     { id, title, date, tags, file }
+     ============================================================ */
+  var NOTES = [
+    { id: "hello",     title: "欢迎来到我的开发手记", date: "2026-10-24", tags: ["开始"], file: "posts/hello.md" },
+    { id: "site-arch", title: "本站技术架构速览",     date: "2026-10-24", tags: ["架构", "部署"], file: "posts/site-arch.md" }
+  ];
+
   var overlay = document.getElementById("toolOverlay");
   var overlayBody = document.getElementById("toolWindowBody");
   var overlayTitle = document.getElementById("toolWindowTitle");
@@ -203,7 +309,7 @@
      ============================================================ */
   var SETTINGS_KEY = "mariana-site-settings";
   var ACCENTS = ["sea", "teal", "blue", "violet", "rose", "amber", "green"];
-  var DEFAULT_SETTINGS = { theme: "ocean", accent: "sea", noGrid: false, editMode: false };
+  var DEFAULT_SETTINGS = { theme: "ocean", accent: "sea", noGrid: false, editMode: false, toolView: "grid", cat: true };
   var settings = loadSettings();
 
   function loadSettings() {
@@ -218,6 +324,8 @@
           if (ACCENTS.indexOf(saved.accent) !== -1) base.accent = saved.accent;
           base.noGrid = saved.noGrid === true;
           base.editMode = saved.editMode === true;
+          base.toolView = saved.toolView === "list" ? "list" : "grid";
+          base.cat = saved.cat !== false;
         }
       }
     } catch (e) {}
@@ -248,7 +356,13 @@
     if (es) {
       es.setAttribute("aria-checked", settings.editMode ? "true" : "false");
     }
+    var cs2 = document.getElementById("catSwitch");
+    if (cs2) {
+      cs2.setAttribute("aria-checked", settings.cat ? "true" : "false");
+      if (typeof catSetEnabled === "function") catSetEnabled(settings.cat);
+    }
     document.body.classList.toggle("edit-mode", settings.editMode === true);
+    document.body.classList.toggle("tools-list-view", settings.toolView === "list");
   }
 
   var settingsPop = document.getElementById("settingsPop");
@@ -294,16 +408,24 @@
       applySettings();
     });
     document.getElementById("editSwitch").addEventListener("click", function () {
+      if (!settings.editMode && !isEditorAuthed()) { openPassModal(); return; }
       settings.editMode = !settings.editMode;
       saveSettings();
       applySettings();
-      showToast(settings.editMode ? "编辑模式已开启：卡片右上角出现 ✎" : "编辑模式已关闭");
+      setTextEditing(settings.editMode);
+      showToast(settings.editMode ? "编辑模式已开启：点任意文字即可修改（含标题/正文），失焦自动保存" : "编辑模式已关闭");
     });
     document.getElementById("settingsReset").addEventListener("click", function () {
       settings = {};
       for (var k in DEFAULT_SETTINGS) settings[k] = DEFAULT_SETTINGS[k];
       saveSettings();
       applySettings();
+    });
+    document.getElementById("catSwitch").addEventListener("click", function () {
+      settings.cat = !settings.cat;
+      saveSettings();
+      applySettings();
+      showToast(settings.cat ? "小猫回来了 🐱" : "小猫去睡了（设置里随时叫回来）");
     });
   }
 
@@ -313,25 +435,51 @@
      路由与导航（History API · 路径式 URL，SEO 友好）
      /  /games  /tools  /about   旧 hash 地址自动兼容
      ============================================================ */
-  var PAGES = ["home", "games", "tools", "about"];
-  var PAGE_PATHS = { home: "/", games: "/games", tools: "/tools", about: "/about" };
-  var PATH_PAGES = { "/": "home", "/games": "games", "/tools": "tools", "/about": "about" };
+  var PAGES = ["home", "games", "tools", "notes", "about"];
+  var PAGE_PATHS = { home: "/", games: "/games", tools: "/tools", notes: "/notes", about: "/about" };
+  var PATH_PAGES = { "/": "home", "/games": "games", "/tools": "tools", "/notes": "notes", "/about": "about" };
   var PAGE_TITLES = {
     home: "Mariana · 游戏开发 × 全栈作品集",
     games: "游戏作品 · Mariana",
     tools: "日常工具 · Mariana",
+    notes: "开发手记 · Mariana",
     about: "关于我 · Mariana"
   };
   var PAGE_DESCRIPTIONS = {
     home: "Mariana 的个人网站 —— Unity / VR / 桌面游戏作品，与 10+ 独立开发的全栈工具，全部真实可体验。",
     games: "游戏作品集：Unity VR 交互项目、CPU Racer 桌面竞速、猫猫卡牌 TCG 对战与 Kitchen Party 派对烹饪。",
     tools: "日常工具箱：4 个点开即用的站内工具（Markdown 编辑器 / 随机转盘 / 番茄钟 / 待办清单）与 6 个独立部署的全栈应用。",
+    notes: "开发手记：踩坑记录、技术笔记与学习心得，markdown 原文部署，站内直接阅读。",
     about: "关于 Mariana：游戏开发 × 全栈，技能栈、项目经历与联系方式，正在寻找游戏开发 / 全栈方向的机会。"
   };
   /* 旧地址兼容：#works -> #games */
   var LEGACY_PAGES = { works: "games" };
   var pendingTool = null;
   var IS_FILE = location.protocol === "file:";
+
+  /* ---------- 导航滑动高亮块 ----------
+     白色 pill 绝对定位在 #navLinks 内，切换页面时平滑滑动到当前项 */
+  var navLinksBox = document.getElementById("navLinks");
+  var navInd = document.getElementById("navInd");
+
+  function moveNavInd(page) {
+    if (!navInd || !navLinksBox) return;
+    var target = navLinksBox.querySelector('.nav-link[data-page="' + page + '"]');
+    if (!target) return;
+    navInd.style.width = target.offsetWidth + "px";
+    navInd.style.transform = "translateX(" + target.offsetLeft + "px)";
+  }
+
+  /* 字体加载 / 窗口缩放 / 标签页重新可见都会改变或冻结布局，
+     高亮块需要在回到可见状态时重新对位 */
+  window.addEventListener("resize", function () { moveNavInd(getPage()); });
+  window.addEventListener("load", function () { moveNavInd(getPage()); });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) moveNavInd(getPage());
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { moveNavInd(getPage()); });
+  }
 
   function getPage() {
     var path = location.pathname.replace(/\/+$/, "") || "/";
@@ -368,11 +516,15 @@
         a.removeAttribute("aria-current");
       }
     });
+    document.querySelectorAll(".bn-item").forEach(function (a) {
+      a.classList.toggle("active", a.dataset.page === page);
+    });
     if (PAGE_TITLES[page]) document.title = PAGE_TITLES[page];
     if (PAGE_DESCRIPTIONS[page]) {
       var metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) metaDesc.setAttribute("content", PAGE_DESCRIPTIONS[page]);
     }
+    moveNavInd(page);
     document.getElementById("navLinks").classList.remove("open");
     document.getElementById("navBurger").setAttribute("aria-expanded", "false");
     window.scrollTo(0, 0);
@@ -405,11 +557,25 @@
   /* 统一处理「点击工具卡片打开工作区」；
      .tool-ext 是「新窗口打开」按钮，交给浏览器默认行为 */
   document.addEventListener("click", function (e) {
-    if (e.target.closest(".tool-ext") || e.target.closest(".tool-edit")) return;
+    if (e.target.closest(".tool-ext") || e.target.closest(".tool-edit") ||
+        e.target.closest(".tool-pin") || e.target.closest(".tool-copy")) return;
     var card = e.target.closest("[data-open-tool]");
     if (!card) return;
     e.preventDefault();
     openTool(card.getAttribute("data-open-tool"));
+  });
+
+  /* 外链应用卡片：部署中拦截 + 记录最近使用 */
+  document.addEventListener("click", function (e) {
+    var card = e.target.closest("#extToolsGrid .tool-card[data-id]");
+    if (!card || card.classList.contains("tool-add-card")) return;
+    if (e.target.closest(".tool-pin") || e.target.closest(".tool-copy") || e.target.closest(".tool-edit")) return;
+    if (card.classList.contains("wip")) {
+      e.preventDefault();
+      showToast("这个应用还在部署中，上线后这里直接可以玩 🚧");
+      return;
+    }
+    recordRecent(card.getAttribute("data-id"), card.getAttribute("data-kind"));
   });
 
   /* div 卡片的键盘可达性（Enter / 空格） */
@@ -438,6 +604,7 @@
 
   function openTool(name) {
     if (!TOOLS[name]) return;
+    recordRecent(name, "tool");
     var wasOpen = !!currentTool;
     currentTool = name;
     overlayTitle.textContent = toolTitle(name);
@@ -478,6 +645,7 @@
   document.getElementById("toolBack").addEventListener("click", function () { closeTool(); });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
+    if (helpOv && !helpOv.hidden) { toggleHelp(false); return; }
     if (typeof cmdk !== "undefined" && cmdk && !cmdk.hidden) { cmdkClose(); return; }
     if (typeof editModal !== "undefined" && editModal && !editModal.hidden) { closeEdit(); return; }
     if (settingsPop && !settingsPop.hidden) { toggleSettings(false); return; }
@@ -515,23 +683,29 @@
   function buildExtCard(app, kind) {
     var m = cardMeta(app, kind);
     var kindCls = app.kindClass ? " " + app.kindClass : "";
+    var wip = app.enabled === false;
     var note = "";
     if (app.backend && SHOW_BACKEND_NOTES) {
       note = '<div class="tool-backend-note"><b>⚠ 需启动后端</b>' + esc(app.run) + "</div>";
     }
     return (
-      '<a class="tool-card" href="' + esc(app.url) + '" target="_blank" rel="noopener"' +
+      '<a class="tool-card' + (wip ? " wip" : "") + '" href="' + (wip ? "#" : esc(app.url)) + '"' +
+        (wip ? "" : ' target="_blank" rel="noopener"') +
         ' data-id="' + esc(m.id) + '" data-kind="' + kind + '"' +
         ' data-tags="' + esc(m.tags) + '" data-text="' + esc(m.text) + '">' +
         '<div class="tool-top">' +
           '<div class="tool-ic">' + icon(app.icon) + "</div>" +
           '<span class="tool-kind' + kindCls + '">' + esc(app.kind || (kind === "custom" ? "自定义" : "应用")) + "</span>" +
         "</div>" +
+        (wip ? '<span class="tool-wip-badge">🚧 部署中</span>' : "") +
         "<h3>" + esc(app.title) + "</h3>" +
         '<p class="tool-desc">' + esc(app.desc) + "</p>" +
         '<span class="tool-stack">' + esc(app.stack) + "</span>" +
         note +
-        '<span class="tool-go">打开应用 <span class="ar">→</span></span>' +
+        (wip ? '<span class="tool-go tool-go-wip">部署完成即开放 · 敬请期待</span>'
+             : '<span class="tool-go">打开应用 <span class="ar">→</span></span>') +
+        '<button class="tool-pin" type="button" aria-label="置顶">☆</button>' +
+        '<button class="tool-copy" type="button" aria-label="复制链接">⧉</button>' +
         '<button class="tool-edit" type="button" title="编辑卡片" aria-label="编辑卡片">✎</button>' +
       "</a>"
     );
@@ -540,8 +714,9 @@
   function renderExternalTools() {
     var grid = document.getElementById("extToolsGrid");
     if (!grid) return;
-    var html = EXTERNAL_APPS.map(function (raw) { return buildExtCard(eff(raw), "app"); }).join("");
-    html += customApps.map(function (app) { return buildExtCard(app, "custom"); }).join("");
+    var html = orderedApps().map(function (entry) {
+      return buildExtCard(entry.data, entry.type);
+    }).join("");
     html += '<div class="tool-card tool-add-card" role="button" tabindex="0">' +
               '<span class="tool-add-plus">+</span> 添加自定义应用' +
             "</div>";
@@ -551,6 +726,14 @@
       el.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEdit(null, "custom"); }
       });
+    });
+    grid.querySelectorAll(".tool-card[data-id]").forEach(function (card) {
+      var on = isPinned(card.getAttribute("data-id"));
+      var btn = card.querySelector(".tool-pin");
+      if (btn) {
+        btn.classList.toggle("on", on);
+        btn.textContent = on ? "★" : "☆";
+      }
     });
     buildTagChips();
     applyToolFilter();
@@ -565,6 +748,7 @@
       card.setAttribute("data-kind", "tool");
       card.setAttribute("data-tags", (TOOLS[id].tags || []).join("|"));
       card.insertAdjacentHTML("beforeend",
+        '<button class="tool-pin" type="button" aria-label="置顶">☆</button>' +
         '<button class="tool-edit" type="button" title="编辑卡片" aria-label="编辑卡片">✎</button>');
     });
     applySiteToolOverrides();
@@ -648,13 +832,275 @@
         applyToolFilter();
       });
     }
+    /* 视图切换（卡片 / 列表） */
+    var gridBtn = document.getElementById("viewGrid");
+    var listBtn = document.getElementById("viewList");
+    function syncViewBtns() {
+      if (gridBtn) gridBtn.classList.toggle("active", settings.toolView !== "list");
+      if (listBtn) listBtn.classList.toggle("active", settings.toolView === "list");
+    }
+    if (gridBtn) gridBtn.addEventListener("click", function () {
+      settings.toolView = "grid"; saveSettings(); applySettings(); syncViewBtns();
+    });
+    if (listBtn) listBtn.addEventListener("click", function () {
+      settings.toolView = "list"; saveSettings(); applySettings(); syncViewBtns();
+    });
+    syncViewBtns();
+  }
+
+  /* ============================================================
+     置顶收藏 / 最近使用（localStorage 持久化）
+     ============================================================ */
+  var PIN_KEY = "mariana-pinned-tools";
+  var RECENT_KEY = "mariana-recent-tools";
+  var pinned = loadStore(PIN_KEY, []);
+  var recent = loadStore(RECENT_KEY, []);
+
+  function isPinned(id) { return pinned.indexOf(id) !== -1; }
+
+  function togglePin(id) {
+    var i = pinned.indexOf(id);
+    if (i === -1) { pinned.unshift(id); showToast("已置顶「" + toolTitle(id) + "」"); }
+    else { pinned.splice(i, 1); showToast("已取消置顶"); }
+    saveStore(PIN_KEY, pinned);
+    applyPinOrder();
+    renderRecent();
+  }
+
+  /* 置顶的卡片排到两组网格最前面（站内卡片 DOM 重排，应用卡片重渲染排序） */
+  function applyPinOrder() {
+    var site = document.getElementById("siteToolsGrid");
+    if (site) {
+      pinned.slice().reverse().forEach(function (id) {
+        var card = site.querySelector('[data-id="' + id + '"]');
+        if (card) site.insertBefore(card, site.firstChild);
+      });
+      site.querySelectorAll(".tool-card").forEach(function (card) {
+        var btn = card.querySelector(".tool-pin");
+        if (btn) {
+          var on = isPinned(card.getAttribute("data-id"));
+          btn.classList.toggle("on", on);
+          btn.textContent = on ? "★" : "☆";
+          btn.setAttribute("aria-label", on ? "取消置顶" : "置顶");
+        }
+      });
+    }
+    var keep = currentExtOrder;
+    currentExtOrder = null;
+    renderExternalTools();
+    currentExtOrder = keep;
+  }
+
+  /* ext 网格渲染顺序：置顶在前（不改变原配置数组） */
+  var currentExtOrder = null;
+  function orderedApps() {
+    var list = EXTERNAL_APPS.map(function (raw) { return { type: "app", data: eff(raw) }; })
+      .concat(customApps.map(function (a) { return { type: "custom", data: a }; }));
+    list.sort(function (a, b) {
+      var pa = isPinned(a.data.id) ? 0 : 1, pb = isPinned(b.data.id) ? 0 : 1;
+      return pa - pb;
+    });
+    return list;
+  }
+
+  function recordRecent(id, kind) {
+    recent = recent.filter(function (r) { return r.id !== id; });
+    recent.unshift({ id: id, kind: kind, ts: Date.now() });
+    if (recent.length > 6) recent.length = 6;
+    saveStore(RECENT_KEY, recent);
+    renderRecent();
+  }
+
+  function renderRecent() {
+    var box = document.getElementById("toolsRecent");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!recent.length) { box.hidden = true; return; }
+    recent.forEach(function (r) {
+      var name, isTool = r.kind === "tool";
+      if (isTool) name = toolTitle(r.id);
+      else {
+        var base = r.kind === "custom" ? findCustom(r.id) : findApp(r.id);
+        if (!base) return;
+        name = base.title;
+      }
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "recent-chip";
+      chip.textContent = name;
+      chip.addEventListener("click", function () {
+        if (isTool) openTool(r.id);
+        else {
+          var b = r.kind === "custom" ? findCustom(r.id) : findApp(r.id);
+          if (b) window.open(b.url, "_blank", "noopener");
+        }
+      });
+      box.appendChild(chip);
+    });
+    var label = document.createElement("span");
+    label.className = "recent-label";
+    label.textContent = "最近 ↓";
+    box.insertBefore(label, box.firstChild);
+    box.hidden = false;
+  }
+
+  /* 卡片上的 ★ / ⧉ 按钮（事件委托） */
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest(".tool-pin");
+    if (pin) {
+      e.preventDefault(); e.stopPropagation();
+      var card = pin.closest(".tool-card");
+      if (card) togglePin(card.getAttribute("data-id") || card.getAttribute("data-open-tool"));
+      return;
+    }
+    var copy = e.target.closest(".tool-copy");
+    if (copy) {
+      e.preventDefault(); e.stopPropagation();
+      var c = copy.closest(".tool-card");
+      var href = c && c.getAttribute("href");
+      if (href && navigator.clipboard) {
+        navigator.clipboard.writeText(href).then(function () { showToast("链接已复制：" + href); });
+      }
+    }
+  });
+
+  /* ============================================================
+     游戏作品页 · 轮播（缩略图滚动槽 + 大媒体窗 + 左右切换）
+     数据来自顶部 GAMES 配置区
+     ============================================================ */
+  var gIndex = 0;
+
+  function renderGames() {
+    var strip = document.getElementById("gStrip");
+    if (!strip) return;
+    strip.innerHTML = GAMES.map(function (g, i) {
+      return '<button type="button" class="g-thumb" data-gi="' + i + '" role="tab"' +
+        ' style="--cover:' + g.coverGrad + '">' + esc(g.cover) + "</button>";
+    }).join("");
+    strip.querySelectorAll(".g-thumb").forEach(function (btn) {
+      btn.addEventListener("click", function () { selectGame(parseInt(btn.getAttribute("data-gi"), 10)); });
+    });
+    var prev = document.getElementById("gPrev");
+    var next = document.getElementById("gNext");
+    if (prev) prev.addEventListener("click", function () { selectGame(gIndex - 1); });
+    if (next) next.addEventListener("click", function () { selectGame(gIndex + 1); });
+    selectGame(0);
+  }
+
+  function selectGame(i) {
+    if (!GAMES.length) return;
+    gIndex = (i + GAMES.length) % GAMES.length;
+    var g = GAMES[gIndex];
+
+    var strip = document.getElementById("gStrip");
+    strip.querySelectorAll(".g-thumb").forEach(function (btn, j) {
+      var on = j === gIndex;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var thumb = strip.children[gIndex];
+    if (thumb && thumb.scrollIntoView) thumb.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+
+    var count = document.getElementById("gCount");
+    if (count) count.textContent = ("0" + (gIndex + 1)).slice(-2) + " / " + ("0" + GAMES.length).slice(-2);
+
+    var media = document.getElementById("gMedia");
+    var inner;
+    if (g.video) {
+      inner = '<video class="g-video" controls playsinline preload="metadata" poster="' + esc(g.poster || "") + '"><source src="' + esc(g.video) + '" type="video/mp4" /></video>';
+    } else if (g.webgl) {
+      inner = '<iframe class="g-iframe" src="' + esc(g.webgl) + '" title="' + esc(g.title) + '" allow="fullscreen; gamepad; autoplay" loading="lazy"></iframe>' +
+        '<a class="g-open" href="' + esc(g.webgl) + '" target="_blank" rel="noopener">↗ 新窗口全屏玩</a>';
+    } else {
+      inner = '<div class="g-placeholder" style="--cover:' + g.coverGrad + '">' +
+        '<span class="g-placeholder-word">' + esc(g.cover) + "</span>" +
+        '<span class="g-placeholder-hint">🎮 填 webgl 直接玩 · 填 video 放录屏</span>' +
+        "</div>";
+    }
+    media.innerHTML = '<div class="g-media-inner">' + inner + "</div>";
+    media.classList.remove("swap");
+    void media.offsetWidth;
+    media.classList.add("swap");
+
+    var info = document.getElementById("gInfo");
+    info.innerHTML =
+      '<div class="g-info-tag">' + esc(g.tag) + "</div>" +
+      "<h3>" + esc(g.title) + "</h3>" +
+      '<div class="g-meta">' + g.meta.map(function (m) {
+        return "<span>" + esc(m) + "</span>";
+      }).join("") + "</div>" +
+      "<p>" + esc(g.desc) + "</p>" +
+      '<span class="work-meta">' + esc(g.stack) + "</span>" +
+      (g.links && g.links.length
+        ? '<div class="g-links">' + g.links.map(function (l) {
+            return '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="' + esc(l.url) + '">' + esc(l.label) + "</a>";
+          }).join("") + "</div>"
+        : "");
+  }
+
+  /* 游戏页激活时 ←→ 切换作品（输入框聚焦时不抢键） */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    var pageEl = document.getElementById("page-games");
+    if (!pageEl || !pageEl.classList.contains("active")) return;
+    if (overlay && !overlay.hidden) return;
+    if (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
+    selectGame(gIndex + (e.key === "ArrowRight" ? 1 : -1));
+  });
+
+  /* ============================================================
+     全局快捷键：1-4 切页 · ? 帮助 · 底部导航 · 页面过渡
+     ============================================================ */
+  var helpOv = document.getElementById("helpOv");
+
+  function toggleHelp(open) {
+    if (!helpOv) return;
+    helpOv.hidden = typeof open === "boolean" ? !open : !helpOv.hidden;
+  }
+  var helpBtn = document.getElementById("helpBtn");
+  if (helpBtn) helpBtn.addEventListener("click", function () { toggleHelp(); });
+  if (helpOv) helpOv.addEventListener("click", function (e) { if (e.target === helpOv) toggleHelp(false); });
+
+  document.addEventListener("keydown", function (e) {
+    var typing = e.target.closest && e.target.closest("input,textarea,select,[contenteditable]");
+    if (e.key === "?" && !typing) { e.preventDefault(); toggleHelp(); return; }
+    if ((e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") && !typing &&
+        !(overlay && !overlay.hidden) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      navigate(PAGES[parseInt(e.key, 10) - 1]);
+    }
+  });
+
+  /* 页面切换过渡（View Transition API，渐进增强；减弱动效用户自动跳过） */
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function transitionTo(page) {
+    if (document.startViewTransition && !REDUCED) {
+      document.startViewTransition(function () { goPage(page); });
+    } else {
+      goPage(page);
+    }
+  }
+
+  /* 彩蛋：页脚摸鱼计数器（点击 +1，纯本地，自我解压） */
+  function initFishCounter() {
+    var el = document.getElementById("fishCount");
+    if (!el) return;
+    var n = loadStore("mariana-fish-count", 0);
+    var span = el.querySelector("b");
+    function paint() { if (span) span.textContent = n; }
+    paint();
+    el.addEventListener("click", function () {
+      n += 1;
+      saveStore("mariana-fish-count", n);
+      paint();
+      showToast(n % 10 === 0 ? "摸鱼 " + n + " 次，注意补水 🐟💦" : "摸鱼 +1，当前 " + n + " 次 🐟");
+    });
   }
 
   /* 首页优选作品里的外链卡片：填 url + 提示备注 */
   function applyExternalLinks() {
     document.querySelectorAll("[data-ext-link]").forEach(function (el) {
       var app = findApp(el.getAttribute("data-ext-link"));
-      if (app) el.setAttribute("href", app.url);
+      if (app && app.enabled !== false) el.setAttribute("href", app.url);
     });
     document.querySelectorAll("[data-ext-note]").forEach(function (el) {
       var app = findApp(el.getAttribute("data-ext-note"));
@@ -842,7 +1288,7 @@
   var cmdkList = document.getElementById("cmdkList");
   var cmdkItems = [];
   var cmdkActive = 0;
-  var PAGE_NAMES = { home: "首页", games: "游戏作品", tools: "日常工具", about: "关于" };
+  var PAGE_NAMES = { home: "首页", games: "游戏作品", tools: "日常工具", notes: "开发手记", about: "关于" };
 
   function buildCmdkIndex() {
     var items = [];
@@ -862,6 +1308,7 @@
       });
     });
     EXTERNAL_APPS.forEach(function (raw) {
+      if (raw.enabled === false) return;
       var app = eff(raw);
       items.push({
         label: app.title,
@@ -1005,6 +1452,331 @@
   }
 
   /* ============================================================
+     编辑模式 · 口令验证（路人打不开，本人验证后全站可编辑）
+     ============================================================ */
+  var passModal = document.getElementById("passModal");
+  var passInput = document.getElementById("passInput");
+
+  function openPassModal() {
+    if (!passModal) { settings.editMode = true; saveSettings(); applySettings(); setTextEditing(true); return; }
+    passInput.value = "";
+    passModal.hidden = false;
+    setTimeout(function () { passInput.focus(); }, 0);
+  }
+
+  function closePassModal() { if (passModal) passModal.hidden = true; }
+
+  function tryPass() {
+    if (passHash(passInput.value) === EDITOR_PASS_HASH) {
+      try { localStorage.setItem(EDITOR_AUTH_KEY, "1"); } catch (e) {}
+      closePassModal();
+      settings.editMode = true;
+      saveSettings();
+      applySettings();
+      setTextEditing(true);
+      showToast("身份验证通过 ✓ 编辑模式已开启：点任意文字即可修改");
+    } else {
+      passInput.value = "";
+      passInput.focus();
+      showToast("口令不对哦，再想想？");
+    }
+  }
+
+  function initPassModal() {
+    if (!passModal) return;
+    document.getElementById("passOk").addEventListener("click", tryPass);
+    document.getElementById("passCancel").addEventListener("click", closePassModal);
+    passModal.addEventListener("click", function (e) { if (e.target === passModal) closePassModal(); });
+    passInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") tryPass();
+    });
+  }
+
+  /* ============================================================
+     全站文字编辑：编辑模式下所有静态文字可点选修改，本地持久化
+     （卡片文字走卡片自己的 ✎；这里管的是标题/正文/标签等静态文案）
+     ============================================================ */
+  var TEXT_KEY = "mariana-text-overrides";
+  var textOverrides = loadStore(TEXT_KEY, {});
+  var EDIT_DYNAMIC = "#extToolsGrid, #gInfo, #gShow, #toolsRecent, .tool-card, #cmdk, #notesList, #notesView";
+
+  /* 混合内容（如首页大标题：文字 + <br> + 渐变 span）里的裸文字
+     运行时包一层 span.edit-inline，使其成为可独立编辑的叶子，
+     编辑时不破坏换行/渐变结构 */
+  function prepMixedWraps(sec) {
+    sec.querySelectorAll("h1,h2,h3,p,li,blockquote").forEach(function (el) {
+      if (el.closest(EDIT_DYNAMIC)) return;
+      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+        if (n.nodeType === 3 && n.textContent.trim().length > 1) {
+          var s = document.createElement("span");
+          s.className = "edit-inline";
+          el.replaceChild(s, n);
+          s.appendChild(n);
+        }
+      });
+    });
+  }
+
+  function textLeaves() {
+    var out = [];
+    PAGES.forEach(function (p) {
+      var sec = document.getElementById("page-" + p);
+      if (!sec) return;
+      prepMixedWraps(sec);
+      var els = sec.querySelectorAll("*");
+      var counters = {};
+      els.forEach(function (el) {
+        if (el.children.length > 0) return;                    /* 只编辑纯文本叶子 */
+        if (!el.textContent.trim()) return;
+        if (el.closest(EDIT_DYNAMIC)) return;
+        if (el.closest("svg")) return;
+        var tag = el.tagName;
+        if (tag === "BR" || tag === "SCRIPT" || tag === "STYLE" || tag === "IFRAME") return;
+        counters[tag] = (counters[tag] || 0) + 1;
+        el.setAttribute("data-edit-key", p + ":" + tag + ":" + counters[tag]);
+        out.push(el);
+      });
+    });
+    return out;
+  }
+
+  function applyTextOverrides() {
+    textLeaves().forEach(function (el) {
+      var k = el.getAttribute("data-edit-key");
+      if (k && typeof textOverrides[k] === "string" && textOverrides[k] !== el.textContent) {
+        el.textContent = textOverrides[k];
+      }
+    });
+  }
+
+  function setTextEditing(on) {
+    textLeaves().forEach(function (el) {
+      el.setAttribute("contenteditable", on ? "true" : "false");
+      el.classList.toggle("edit-text", on);
+    });
+  }
+
+  /* 输入即存（去抖），路人即使开了控制台也只改自己浏览器 */
+  var textSaveTimer = null;
+  document.addEventListener("input", function (e) {
+    var el = e.target.closest && e.target.closest("[data-edit-key][contenteditable='true']");
+    if (!el) return;
+    clearTimeout(textSaveTimer);
+    textSaveTimer = setTimeout(function () {
+      textOverrides[el.getAttribute("data-edit-key")] = el.textContent;
+      saveStore(TEXT_KEY, textOverrides);
+    }, 400);
+  });
+
+  /* 每次进站编辑模式一律默认关闭（正常浏览体验）；
+     已验证设备点设置里的开关即可开启，无需再输口令 */
+  function resetEditMode() {
+    if (settings.editMode) {
+      settings.editMode = false;
+      saveSettings();
+    }
+    applySettings();
+  }
+
+  /* ============================================================
+     开发手记：列表 + 站内 markdown 阅读
+     ============================================================ */
+  function mdToHtml(src) {
+    function escMd(s) {
+      return s.replace(/[&<>"]/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+      });
+    }
+    var codes = [];
+    src = src.replace(/```([\s\S]*?)```/g, function (_, code) {
+      codes.push('<pre><code>' + escMd(code.replace(/^\n|\n$/g, "")) + "</code></pre>");
+      return "\u0000CODE" + (codes.length - 1) + "\u0000";
+    });
+    src = escMd(src);
+    src = src
+      .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+      .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+      .replace(/^# (.*)$/gm, "<h2>$1</h2>")
+      .replace(/^&gt; ?(.*)$/gm, "<blockquote>$1</blockquote>")
+      .replace(/^---$/gm, "<hr />")
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/\*([^*]+)\*/g, "<i>$1</i>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/^- (.*)$/gm, "<li>$1</li>");
+    src = src.replace(/(<li>[\s\S]*?<\/li>)(?![\s\S]*?<li>)/, function (m) { return "<ul>" + m + "</ul>"; });
+    /* 段落：把零散行包进 <p> */
+    src = src.split(/\n{2,}/).map(function (block) {
+      var t = block.trim();
+      if (!t) return "";
+      if (/^<(h2|h3|blockquote|hr|ul|pre|\u0000)/.test(t)) return t;
+      return "<p>" + t.replace(/\n/g, "<br />") + "</p>";
+    }).join("\n");
+    src = src.replace(/\u0000CODE(\d+)\u0000/g, function (_, i) { return codes[i]; });
+    return src;
+  }
+
+  function renderNotes() {
+    var list = document.getElementById("notesList");
+    if (!list) return;
+    list.innerHTML = NOTES.map(function (n, i) {
+      return '<article class="note-card" role="button" tabindex="0" data-note="' + i + '">' +
+        '<div class="note-date">' + esc(n.date) + " · " + n.tags.map(esc).join(" / ") + "</div>" +
+        "<h3>" + esc(n.title) + "</h3>" +
+        '<span class="note-go">阅读全文 →</span>' +
+        "</article>";
+    }).join("");
+    list.querySelectorAll("[data-note]").forEach(function (card) {
+      var open = function () { openNote(parseInt(card.getAttribute("data-note"), 10)); };
+      card.addEventListener("click", open);
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+    });
+  }
+
+  function openNote(i) {
+    var n = NOTES[i];
+    if (!n) return;
+    var view = document.getElementById("notesView");
+    var body = document.getElementById("notesBody");
+    view.hidden = false;
+    document.getElementById("notesList").hidden = true;
+    body.innerHTML = '<p class="md-loading">正在加载…</p>';
+    fetch(n.file).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (md) {
+      body.innerHTML = mdToHtml(md);
+      document.getElementById("notesViewTitle").textContent = n.title;
+      document.getElementById("notesViewMeta").textContent = n.date + " · " + n.tags.join(" / ");
+    }).catch(function () {
+      body.innerHTML = '<p class="md-loading">😢 文章加载失败（' + esc(n.file) + "），稍后再试试</p>";
+    });
+  }
+
+  function closeNote() {
+    document.getElementById("notesView").hidden = true;
+    document.getElementById("notesList").hidden = false;
+  }
+
+  function initNotes() {
+    var back = document.getElementById("notesBack");
+    if (back) back.addEventListener("click", closeNote);
+    renderNotes();
+  }
+
+  /* ============================================================
+     🐱 网页宠物猫：固定在视口底部蹦跳，可抚摸养好感
+     ============================================================ */
+  var CAT_KEY = "mariana-cat";
+  var catState = loadStore(CAT_KEY, { love: 0, pets: 0 });
+  var catEl = null;
+  var catBubbleTimer = null;
+  var catHopTimer = null;
+  var CAT_MOODS = [
+    { min: 0,   face: "🐣", name: "初次见面" },
+    { min: 10,  face: "🐱", name: "眼熟" },
+    { min: 30,  face: "😸", name: "熟悉" },
+    { min: 80,  face: "😻", name: "挚友" },
+    { min: 200, face: "👑", name: "猫王认证" }
+  ];
+
+  function catMood() {
+    var m = CAT_MOODS[0];
+    CAT_MOODS.forEach(function (x) { if (catState.love >= x.min) m = x; });
+    return m;
+  }
+
+  function catSay(text) {
+    var b = catEl && catEl.querySelector(".cat-bubble");
+    if (!b) return;
+    b.textContent = text;
+    b.classList.add("show");
+    clearTimeout(catBubbleTimer);
+    catBubbleTimer = setTimeout(function () { b.classList.remove("show"); }, 2000);
+  }
+
+  function catHop() {
+    if (!catEl || !settings.cat) return;
+    catEl.classList.remove("jumping");
+    void catEl.offsetWidth;
+    catEl.classList.add("jumping");
+    var vw = window.innerWidth;
+    var margin = 24;
+    var newX = margin + Math.random() * Math.max(120, vw - 150 - margin);
+    var cur = parseFloat(catEl.style.left || "40");
+    var inner = catEl.querySelector(".cat-body");
+    if (inner) inner.classList.toggle("flip", newX < cur);
+    catEl.style.left = newX + "px";
+    if (Math.random() < 0.35) {
+      setTimeout(function () {
+        catSay(["喵？", "喵~", "喵呜！", "…咕噜咕噜"][Math.floor(Math.random() * 4)]);
+      }, 620);
+    }
+    catHopTimer = setTimeout(catHop, 3800 + Math.random() * 5000);
+  }
+
+  function spawnHearts(x, y) {
+    for (var i = 0; i < 3; i++) {
+      (function (i) {
+        var h = document.createElement("span");
+        h.className = "cat-heart";
+        h.textContent = "♥";
+        h.style.left = x + (Math.random() * 34 - 17) + "px";
+        h.style.top = y + "px";
+        document.body.appendChild(h);
+        setTimeout(function () { h.remove(); }, 1300 + i * 160);
+      })(i);
+    }
+  }
+
+  function petCat(e) {
+    e.stopPropagation();
+    var before = catMood();
+    catState.love += 1;
+    catState.pets += 1;
+    saveStore(CAT_KEY, catState);
+    var r = catEl.getBoundingClientRect();
+    spawnHearts(r.left + r.width / 2 - 8, r.top - 6);
+    catEl.classList.remove("happy");
+    void catEl.offsetWidth;
+    catEl.classList.add("happy");
+    var after = catMood();
+    if (after !== before) {
+      catSay(after.face + " 好感升级 →「" + after.name + "」！");
+      showToast("小猫对你的好感升级了：" + after.face + " " + after.name);
+    } else {
+      catSay(["咕噜咕噜~", "喵呜♡", "再摸摸！", "呼噜呼噜…"][Math.floor(Math.random() * 4)]);
+    }
+    var badge = catEl.querySelector(".cat-love");
+    if (badge) badge.textContent = catMood().face + " " + catState.love;
+  }
+
+  function initCat() {
+    catEl = document.getElementById("catPet");
+    if (!catEl) return;
+    catEl.addEventListener("click", petCat);
+    catEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); petCat(e); }
+    });
+    catEl.setAttribute("tabindex", "0");
+    catEl.setAttribute("role", "button");
+    catEl.setAttribute("aria-label", "摸摸小猫");
+    var badge = catEl.querySelector(".cat-love");
+    if (badge) badge.textContent = catMood().face + " " + catState.love;
+    if (settings.cat) catHop();
+  }
+
+  function catSetEnabled(on) {
+    if (!catEl) return;
+    catEl.style.display = on ? "" : "none";
+    clearTimeout(catHopTimer);
+    if (on) catHop();
+    else catEl.classList.remove("jumping");
+  }
+
+  /* ============================================================
      初始化
      ============================================================ */
   document.querySelectorAll("[data-year]").forEach(function (el) {
@@ -1017,7 +1789,20 @@
   initToolsToolbar();
   initEditModal();
   initCmdk();
+  initPassModal();
+  applyTextOverrides();
+  resetEditMode();
+  initNotes();
+  initCat();
+  renderGames();
+  renderRecent();
+  applyPinOrder();
+  initFishCounter();
   goPage(getPage());
+  /* 先强制一次重排：让高亮块的初始位置在「还没有过渡」时就生效，
+     否则同一帧内「定位 + 开启过渡」会被当成一次位移变化，每次加载都从首页滑过来 */
+  if (navInd) void navInd.offsetWidth;
+  if (navLinksBox) navLinksBox.classList.add("ready");
   observeReveal();
 
   /* ============================================================
