@@ -736,6 +736,80 @@
   .sk[data-skin="gradient"]{background-image:linear-gradient(150deg,#F0ECE0,#FAFAF7 56%,#EDEAE0)}
   .sk[data-skin="tech"]{background-color:#E7EEF1; background-image:linear-gradient(rgba(38,58,74,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(38,58,74,.28) 1px,transparent 1px),radial-gradient(rgba(38,58,74,.32) 1px,transparent 1.4px); background-size:5px 5px,5px 5px,10px 10px}
   .skc input{position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; cursor:pointer}
+
+  /* ---------- 今日便签（首页） ---------- */
+  .todaynote{
+    position:fixed; top:78px; right:34px; z-index:34; width:312px;
+    padding:15px 16px 12px; border-radius:3px;
+    background:linear-gradient(168deg,#FFF8E4 0%,#FCF2D8 54%,#F8E9C4 100%);
+    border:1px solid rgba(180,70,47,.16);
+    box-shadow:0 12px 26px rgba(56,46,26,.13), 0 1px 0 rgba(255,255,255,.75) inset;
+    transform:rotate(-.5deg); transform-origin:50% 0;
+    color:#2A2A26; display:none;
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .todaynote.on{display:block}
+  .todaynote:hover{transform:rotate(0deg) translateY(-1px); box-shadow:0 16px 32px rgba(56,46,26,.17), 0 1px 0 rgba(255,255,255,.75) inset}
+  .todaynote::before{ /* 胶带 */
+    content:""; position:absolute; top:-7px; left:50%; width:72px; height:16px;
+    transform:translateX(-50%) rotate(-1.2deg);
+    background:rgba(255,255,255,.66); border-radius:1px;
+    border-left:1px solid rgba(255,255,255,.5); border-right:1px solid rgba(255,255,255,.5);
+    box-shadow:0 1px 3px rgba(60,50,30,.1);
+  }
+  .todaynote.fold::before{display:none}
+  .tn-head{display:flex; align-items:baseline; gap:8px}
+  .tn-title{font-size:12.5px; font-weight:500; letter-spacing:.02em; color:var(--accent)}
+  .tn-date{font-size:10px; color:#9A9484; letter-spacing:.03em}
+  .tn-fold{margin-left:auto; width:18px; height:18px; border-radius:4px; color:#9A9484;
+    font-size:12px; line-height:1; display:flex; align-items:center; justify-content:center}
+  .tn-fold:hover{background:rgba(120,110,90,.12); color:#5C5749}
+  .tn-list{margin-top:9px; max-height:min(62vh,560px); overflow-y:auto; overscroll-behavior:contain}
+  .todaynote.scroll .tn-list{
+    -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 20px),transparent);
+    mask-image:linear-gradient(180deg,#000 calc(100% - 20px),transparent);
+  }
+  .tn-list::-webkit-scrollbar{width:4px}
+  .tn-list::-webkit-scrollbar-thumb{background:rgba(140,128,100,.28); border-radius:2px}
+  .tn-group + .tn-group{margin-top:11px}
+  .tn-gname{display:flex; align-items:center; gap:6px; font-size:9.5px; letter-spacing:.06em; color:#9A9484; padding-bottom:4px}
+  .tn-gname i{width:4px; height:4px; border-radius:50%; background:var(--accent); opacity:.5; flex:0 0 auto}
+  .tn-gn{margin-left:auto; font-size:9.5px; color:#B0A996}
+  .tn-item{display:flex; align-items:flex-start; gap:8px; padding:6px 0;
+    border-bottom:1px dashed rgba(130,118,92,.18); cursor:pointer}
+  .tn-item:last-child{border-bottom:0}
+  .tn-item:hover .tn-t{color:var(--accent)}
+  .tn-cbx{flex:0 0 13px; width:13px; height:13px; margin-top:2px; border-radius:50%;
+    box-shadow:inset 0 0 0 1px rgba(96,86,66,.34); display:flex; align-items:center; justify-content:center;
+    color:#FFFDF4}
+  .tn-cbx:hover{box-shadow:inset 0 0 0 1px rgba(96,86,66,.62)}
+  .tn-cbx svg{width:8px; height:8px; stroke:currentColor; fill:none; stroke-width:2.2; display:none}
+  .tn-cbx.done{background:#3A382F; box-shadow:none}
+  .tn-cbx.done svg{display:block}
+  .tn-t{font-size:12px; line-height:1.5; color:#2F2D26; word-break:break-word}
+  .tn-item.done .tn-t{color:#A9A392; text-decoration:line-through; text-decoration-color:rgba(169,163,146,.7)}
+  .tn-p{font-size:9.5px; color:#A9A392; margin-top:1px}
+  .tn-p .tn-due{color:var(--accent)}
+  .tn-empty{font-size:10.5px; color:#9A9484; line-height:1.7; padding:8px 0 2px}
+  .tn-empty span{color:#B6AF9C}
+  .tn-foot{margin-top:9px; padding-top:8px; border-top:1px solid rgba(130,118,92,.16);
+    font-size:9.5px; color:#A9A392}
+  .tn-foot b{color:#6E6A5C; font-weight:500}
+  .todaynote.fold{width:auto}
+  .todaynote.fold .tn-list,.todaynote.fold .tn-foot{display:none}
+  /* 分栏：详情右侧预留 240px 空白，便签正好贴在留白里 */
+  body.split .todaynote{top:74px; right:10px; width:224px; padding:13px 13px 11px}
+  body.split .todaynote .tn-list{max-height:min(58vh,460px)}
+  /* 窄屏单页：不再浮层，贴到项目墙顶部右侧，不挡卡片 */
+  .todaynote.inline{position:relative; top:auto; right:auto; width:380px; margin:0 0 18px auto; transform:none}
+  .todaynote.inline::before{display:none}
+  .todaynote.inline .tn-list{max-height:min(38vh,300px)}
+  @media (max-width:760px){
+    .todaynote.inline{width:auto}
+  }
+  @media (max-width:1240px){
+    .todaynote{right:18px; width:min(300px, calc(100vw - 40px))}
+  }
 </style>
 </head>
 <body data-theme="light">
@@ -804,6 +878,16 @@
 
   <section class="view" id="viewDetail"></section>
 </main>
+
+<aside class="todaynote" id="todayNote" aria-label="今日待办便签">
+  <div class="tn-head">
+    <span class="tn-title">今日待办</span>
+    <span class="tn-date" id="tnDate"></span>
+    <button class="tn-fold" id="tnFold" title="收起 / 展开便签">–</button>
+  </div>
+  <div class="tn-list" id="tnList"></div>
+  <div class="tn-foot" id="tnFoot"></div>
+</aside>
 
 <div class="dock">
   <button class="dockbtn" id="calBtn" title="日历">
@@ -1901,6 +1985,137 @@ function renderCalList(){
 }
 
 /* =========================================================
+   今日便签：把所有项目「今天要做」的任务贴在首页
+   ========================================================= */
+const TFOLD_KEY = 'mypm.v2.todayfold';
+
+/* 今天有排期（起止区间包含今天）的未归档任务，按项目分组 */
+function todayGroups(day){
+  day = day || iso(new Date());
+  return S.projects
+    .filter(p => p.status !== 'done' && p.status !== 'abandoned')
+    .sort((a, b) => a.ord - b.ord)
+    .map(p => {
+      const items = p.tasks
+        .filter(t => !t.archived && withinRange(day, t))
+        .sort((a, b) => {
+          if(isDone(a) !== isDone(b)) return isDone(a) ? 1 : -1;
+          return (a.pri || 3) - (b.pri || 3) || String(a.due || '9999').localeCompare(String(b.due || '9999'));
+        });
+      return { p, items };
+    })
+    .filter(g => g.items.length);
+}
+
+function renderTodayNote(){
+  const box = $('#todayNote');
+  if(!box) return;
+  const day = iso(new Date());
+  const groups = todayGroups(day);
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const doneN = groups.reduce((n, g) => n + g.items.filter(t => isDone(t)).length, 0);
+
+  const d = isoToDate(day);
+  $('#tnDate').textContent = md(day) + (d ? ' 周' + '日一二三四五六'[d.getDay()] : '');
+
+  $('#tnList').innerHTML = total ? groups.map(g => `
+    <div class="tn-group">
+      <div class="tn-gname"><i></i>${esc(g.p.name)}${g.p.status === 'paused' ? ' · 暂停' : ''}
+        <span class="tn-gn">${g.items.filter(t => !isDone(t)).length}/${g.items.length}</span>
+      </div>
+      ${g.items.map(t => {
+        const meta = [t.pri ? PRI_LABEL[t.pri] : '', (t.tags || []).join(' · ')].filter(Boolean).join(' · ');
+        const dueToday = t.due === day;
+        return `<div class="tn-item${isDone(t) ? ' done' : ''}" data-tnid="${g.p.id}|${t.id}">
+          <button class="tn-cbx${isDone(t) ? ' done' : ''}" data-tntoggle="${g.p.id}|${t.id}" aria-label="切换完成">
+            <svg viewBox="0 0 12 12"><path d="M1.5 6.5l3 3 6-7"/></svg>
+          </button>
+          <div class="tn-main">
+            <div class="tn-t">${t.node ? '<span class="ci-node">★</span>' : ''}${esc(t.title)}</div>
+            ${(meta || dueToday) ? `<div class="tn-p">${meta}${meta && dueToday ? ' · ' : ''}${dueToday ? '<span class="tn-due">今天到期</span>' : ''}</div>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`).join('')
+    : `<div class="tn-empty">今天没有排期的任务<br><span>给任务填上起止日期，当天的就会贴到这里</span></div>`;
+
+  $('#tnFoot').innerHTML = total ? `<b>${doneN} / ${total}</b> 已完成` : '';
+
+  let fold = false;
+  try{ fold = localStorage.getItem(TFOLD_KEY) === '1'; }catch(e){}
+  box.classList.toggle('fold', fold);
+  markTodayScroll();
+}
+
+/* 内容超出可视高度时给底部加渐隐，提示还能往下滚 */
+function markTodayScroll(){
+  const box = $('#todayNote'), list = $('#tnList');
+  if(!box || !list) return;
+  const over = !box.classList.contains('fold') && list.scrollHeight > list.clientHeight + 4;
+  box.classList.toggle('scroll', over);
+}
+
+/* 只在项目墙可见时出现：单页布局只在首页贴，分栏布局里详情页右侧留白也能贴 */
+function placeTodayNote(){
+  const box = $('#todayNote');
+  if(!box) return;
+  const wall = $('#viewWall .wall');
+  const inline = ui.layout !== 'split' && window.innerWidth < 1560;
+  box.classList.toggle('inline', inline);
+  if(inline){
+    if(box.parentNode !== wall) wall.insertBefore(box, wall.firstElementChild);
+  }else if(box.parentNode !== document.body){
+    document.body.insertBefore(box, $('.dock'));
+  }
+}
+
+function syncTodayNote(){
+  const box = $('#todayNote');
+  if(!box) return;
+  const show = ui.view === 'wall' || ui.layout === 'split';
+  placeTodayNote();
+  box.classList.toggle('on', show);
+  if(show) renderTodayNote();
+}
+
+window.addEventListener('resize', () => {
+  clearTimeout(placeTodayNote._t);
+  placeTodayNote._t = setTimeout(() => {
+    const box = $('#todayNote');
+    if(box && box.classList.contains('on')) placeTodayNote();
+  }, 160);
+});
+
+$('#tnFold').addEventListener('click', e => {
+  e.stopPropagation();
+  const box = $('#todayNote');
+  const fold = !box.classList.contains('fold');
+  box.classList.toggle('fold', fold);
+  try{ localStorage.setItem(TFOLD_KEY, fold ? '1' : '0'); }catch(e){}
+  markTodayScroll();
+});
+
+$('#todayNote').addEventListener('click', e => {
+  const tg = e.target.closest('[data-tntoggle]');
+  if(tg){
+    e.preventDefault(); e.stopPropagation();
+    const [pid, tid] = tg.dataset.tntoggle.split('|');
+    const p = byId(pid);
+    const t = p && p.tasks.find(x => x.id === tid);
+    if(!t) return;
+    t.state = isDone(t) ? 'todo' : 'done';
+    p.updated = '刚刚';
+    save();
+    renderTodayNote(); renderWall(); renderCalendar();
+    if(ui.view === 'detail' && byId(ui.id)) renderDetail();
+    toast(isDone(t) ? '已完成' : '已恢复待办');
+    return;
+  }
+  const row = e.target.closest('[data-tnid]');
+  if(row) openProject(row.dataset.tnid.split('|')[0]);
+});
+
+/* =========================================================
    dock / 视图切换
    ========================================================= */
 function renderDock(){
@@ -1925,6 +2140,7 @@ function renderDock(){
     $('#binN').textContent = n ? pad(n) : '';
   }
   renderCalList();
+  syncTodayNote();
 }
 
 function switchView(v){
