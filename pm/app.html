@@ -345,6 +345,18 @@
   .task:hover .tdel{opacity:1}
   .tdel:hover{color:var(--accent)}
   .tnone{padding:22px 0; font-size:11px; color:var(--ink4)}
+  /* 逾期任务：整行标红 + 淡红底，一眼能扫到 */
+  .task.over{background:linear-gradient(90deg, rgba(180,70,47,.075), rgba(180,70,47,.012))}
+  .task.over .ttitle,
+  .task.over .tmeta,
+  .task.over .tmeta .pri,
+  .task.over .tmeta .date{color:var(--accent)}
+  .task.over .tsub{color:var(--accent); opacity:.82}
+  .task.over .tsub .tstar{color:var(--accent)}
+  .task.over .check{box-shadow:inset 0 0 0 1px rgba(180,70,47,.5)}
+  .task.over .check:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+  .task.over .tdel{color:rgba(180,70,47,.6)}
+  body[data-theme="dark"] .task.over{background:linear-gradient(90deg, rgba(207,107,80,.10), rgba(207,107,80,.015))}
   /* 行内编辑 */
   .tedit{padding:14px 0 16px; border-bottom:1px solid var(--line)}
   .tedit .teTitle{
@@ -1299,7 +1311,7 @@ function taskRow(t){
     </div>`;
   const tags = t.tags || [];
   return `
-    <div class="task" data-tid="${t.id}">
+    <div class="task${isOverdue(t) ? ' over' : ''}" data-tid="${t.id}">
       <button class="check${isDone(t) ? ' done' : ''}" data-toggle="${t.id}" aria-label="切换完成">
         <svg viewBox="0 0 12 12"><path d="M1.5 6.5l3 3 6-7"/></svg>
       </button>
