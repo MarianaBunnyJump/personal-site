@@ -357,6 +357,17 @@
   .task.over .check:hover{box-shadow:inset 0 0 0 1px var(--accent)}
   .task.over .tdel{color:rgba(180,70,47,.6)}
   body[data-theme="dark"] .task.over{background:linear-gradient(90deg, rgba(207,107,80,.10), rgba(207,107,80,.015))}
+  /* 长按拖动排序：未完成任务可按住 0.26s 后拖动 */
+  .task.tgrab{cursor:grab}
+  .task.tlift{
+    position:relative; z-index:8; cursor:grabbing;
+    background:var(--panel); border-radius:8px; border-bottom-color:transparent;
+    box-shadow:0 12px 26px rgba(24,24,20,.16), 0 0 0 1px var(--line2);
+    padding-left:10px; padding-right:10px;
+  }
+  body[data-theme="dark"] .task.tlift{box-shadow:0 12px 26px rgba(0,0,0,.5), 0 0 0 1px var(--line2)}
+  body.tdragging{cursor:grabbing}
+  body.tdragging *{user-select:none !important}
   /* 行内编辑 */
   .tedit{padding:14px 0 16px; border-bottom:1px solid var(--line)}
   .tedit .teTitle{
@@ -567,7 +578,7 @@
 
   /* ---------- 分栏布局：左墙 + 右详情 ---------- */
   body.split{overflow:hidden}
-  body.split .topbar{max-width:none; padding:0 26px}
+  body.split .topbar{max-width:none; padding-left:26px; padding-right:max(26px, calc(50vw - 532px))}
   body.split main{display:flex; align-items:stretch; max-width:none; height:calc(100vh - 60px)}
   body.split #viewWall{
     display:block; flex:0 0 var(--wallw,344px); border-right:0;
@@ -1148,6 +1159,12 @@ function load(){
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  refreshTodayNote();   // 任何一次数据落盘都顺手刷新右侧今日待办，避免改完日期便签还是旧的
+}
+/* 便签没显示（单页详情）时不用管，切回墙视图时 syncTodayNote 会重画 */
+function refreshTodayNote(){
+  const box = document.getElementById('todayNote');
+  if(box && box.classList.contains('on')) renderTodayNote();
 }
 
 let S = load() || seed();
@@ -1311,7 +1328,7 @@ function taskRow(t){
     </div>`;
   const tags = t.tags || [];
   return `
-    <div class="task${isOverdue(t) ? ' over' : ''}" data-tid="${t.id}">
+    <div class="task${isOverdue(t) ? ' over' : ''}${isDone(t) ? ' tdone' : ' tgrab'}" data-tid="${t.id}"${isDone(t) ? '' : ' title="长按拖动可排序"'}>
       <button class="check${isDone(t) ? ' done' : ''}" data-toggle="${t.id}" aria-label="切换完成">
         <svg viewBox="0 0 12 12"><path d="M1.5 6.5l3 3 6-7"/></svg>
       </button>
@@ -1342,6 +1359,7 @@ function rememberTags(p, tags){
 function renderDetail(){
   const p = byId(ui.id);
   if(!p){ ui.view = 'wall'; switchView('wall'); return; }
+  ui.sort = p.sortMode || 'due';   // 每个项目记住自己的排序方式（含手动拖动结果）
   const st = STATUS[p.status];
   const s = taskStats(p);
   const blk = blockedCount(p);
@@ -1355,6 +1373,10 @@ function renderDetail(){
   if(ui.tag) list = list.filter(t => (t.tags || []).includes(ui.tag));
   list.sort((a, b) => {
     if(isDone(a) !== isDone(b)) return isDone(a) ? 1 : -1;
+    if(ui.sort === 'manual'){
+      const av = a.ord == null ? 999999 : a.ord, bv = b.ord == null ? 999999 : b.ord;
+      return av - bv || (a.created || '').localeCompare(b.created || '');
+    }
     if(ui.sort === 'due'){
       const av = a.due || '9999', bv = b.due || '9999';
       return av.localeCompare(bv) || a.pri - b.pri;
@@ -1438,6 +1460,7 @@ function renderDetail(){
           <div class="fgrp" id="sortSeg">
             <button data-sort="created" class="${ui.sort === 'created' ? 'on' : ''}">创建时间</button>
             <button data-sort="due" class="${ui.sort === 'due' ? 'on' : ''}">截止日期</button>
+            <button data-sort="manual" class="${ui.sort === 'manual' ? 'on' : ''}">手动</button>
           </div>
           <button class="clear-all${readyN ? '' : ' off'}" id="archiveDone">收纳已完成${readyN ? ' ' + readyN : ''}</button>
         </div>
@@ -1543,8 +1566,119 @@ document.addEventListener('click', e => {
   closeConfirm();
 });
 
+/* ---------- 任务长按拖动排序（只有未完成任务能拖，已完成永远沉底） ---------- */
+const TPRESS_MS = 260;
+let tpress = null, tpressTimer = null, tJustDragged = 0;
+
+function shownTaskIds(){
+  return [...document.querySelectorAll('#viewDetail .tlist .task')].map(el => el.dataset.tid).filter(Boolean);
+}
+
+/* 把当前可见顺序写成 ord（10/20/30…），不可见的任务按原 ord 顺延排在后面 */
+function assignManualOrder(p, ids){
+  const seen = new Set();
+  let n = 10;
+  ids.forEach(id => {
+    const t = p.tasks.find(x => x.id === id);
+    if(t && !seen.has(id)){ t.ord = n; n += 10; seen.add(id); }
+  });
+  p.tasks
+    .filter(t => !seen.has(t.id))
+    .sort((a, b) => (a.ord == null ? 1e9 : a.ord) - (b.ord == null ? 1e9 : b.ord))
+    .forEach(t => { t.ord = n; n += 10; });
+}
+
+function cancelTaskPress(){
+  clearTimeout(tpressTimer);
+  const d = tpress;
+  tpress = null;
+  if(!d) return;
+  d.row.classList.remove('tlift');
+  document.body.classList.remove('tdragging');
+  try{ d.row.releasePointerCapture(d.id); }catch(err){}
+}
+
+function taskAutoScroll(y){
+  const sc = document.body.classList.contains('split') ? document.getElementById('viewDetail') : null;
+  const r = sc ? sc.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+  if(y < r.top + 56) (sc || window).scrollBy(0, -16);
+  else if(y > r.bottom - 56) (sc || window).scrollBy(0, 16);
+}
+
+function onTaskDown(e){
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  if(e.target.closest('.check, .tdel, [contenteditable], input, textarea, select, .tedit')) return;
+  const row = e.target.closest('.task');
+  if(!row || !row.classList.contains('tgrab')) return;
+  const p = byId(ui.id); if(!p) return;
+  cancelTaskPress();
+  tpress = { row, p, x: e.clientX, y: e.clientY, id: e.pointerId, on: false, order0: shownTaskIds().join(',') };
+  clearTimeout(tpressTimer);
+  tpressTimer = setTimeout(() => {
+    const d = tpress; if(!d) return;
+    d.on = true;
+    d.row.classList.add('tlift');
+    document.body.classList.add('tdragging');
+    try{ d.row.setPointerCapture(d.id); }catch(err){}
+    try{ navigator.vibrate && navigator.vibrate(8); }catch(err){}
+  }, TPRESS_MS);
+}
+
+function onTaskMove(e){
+  const d = tpress; if(!d) return;
+  if(!d.on){
+    if(Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8) cancelTaskPress();
+    return;
+  }
+  e.preventDefault();
+  const list = document.querySelector('#viewDetail .tlist');
+  if(!list) return;
+  const all = [...list.querySelectorAll('.task')].filter(el => el !== d.row);
+  const y = e.clientY;
+  let anchor = all.find(el => {
+    if(el.classList.contains('tdone')) return false;
+    const r = el.getBoundingClientRect();
+    return y < r.top + r.height / 2;
+  }) || null;
+  if(!anchor) anchor = all.find(el => el.classList.contains('tdone')) || null; // 落到未完成区末尾，永远插在已完成之前
+  if(anchor){
+    if(anchor.previousElementSibling !== d.row) list.insertBefore(d.row, anchor);
+  } else if(list.lastElementChild !== d.row){
+    list.appendChild(d.row);
+  }
+  taskAutoScroll(y);
+}
+
+function onTaskUp(){
+  const d = tpress; if(!d) return;
+  if(!d.on){ cancelTaskPress(); return; }
+  clearTimeout(tpressTimer);
+  tpress = null;
+  d.row.classList.remove('tlift');
+  document.body.classList.remove('tdragging');
+  try{ d.row.releasePointerCapture(d.id); }catch(err){}
+  const ids = shownTaskIds();
+  if(ids.join(',') === d.order0) return;          // 没真正挪位置就不改数据
+  assignManualOrder(d.p, ids);
+  d.p.sortMode = 'manual';
+  ui.sort = 'manual';
+  d.p.updated = '刚刚';
+  tJustDragged = Date.now();
+  save();
+  renderDetail();
+  toast('已保存手动排序');
+}
+
 function bindDetailRoot(){
   const root = $('#viewDetail');
+
+  root.addEventListener('pointerdown', onTaskDown);
+  window.addEventListener('pointermove', onTaskMove);
+  window.addEventListener('pointerup', onTaskUp);
+  window.addEventListener('pointercancel', cancelTaskPress);
+  window.addEventListener('blur', cancelTaskPress);
+  root.addEventListener('wheel', cancelTaskPress, { passive: true });
+  document.addEventListener('touchmove', e => { if(tpress && tpress.on) e.preventDefault(); }, { passive: false });
 
   root.addEventListener('blur', e => {
     const el = e.target;
@@ -1566,6 +1700,7 @@ function bindDetailRoot(){
   });
 
   root.addEventListener('dblclick', e => {
+    if(Date.now() - tJustDragged < 400) return;          // 刚拖动完不要误进编辑
     const row = e.target.closest('.task');
     if(!row || e.target.closest('.check, .tdel')) return;
     ui.editTask = row.dataset.tid;
@@ -1630,7 +1765,13 @@ function bindDetailRoot(){
       return;
     }
     const so = e.target.closest('[data-sort]');
-    if(so){ ui.sort = so.dataset.sort; renderDetail(); return; }
+    if(so){
+      const p = byId(ui.id);
+      ui.sort = so.dataset.sort;
+      if(p){ p.sortMode = ui.sort; if(ui.sort === 'manual') assignManualOrder(p, shownTaskIds()); save(); }
+      renderDetail();
+      return;
+    }
   });
 }
 

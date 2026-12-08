@@ -462,12 +462,17 @@
   var navLinksBox = document.getElementById("navLinks");
   var navInd = document.getElementById("navInd");
 
+  function slideTo(el) {
+    if (!navInd || !el) return;
+    navInd.style.width = el.offsetWidth + "px";
+    navInd.style.transform = "translateX(" + el.offsetLeft + "px)";
+  }
+
   function moveNavInd(page) {
     if (!navInd || !navLinksBox) return;
     var target = navLinksBox.querySelector('.nav-link[data-page="' + page + '"]');
     if (!target) return;
-    navInd.style.width = target.offsetWidth + "px";
-    navInd.style.transform = "translateX(" + target.offsetLeft + "px)";
+    slideTo(target);
   }
 
   /* 字体加载 / 窗口缩放 / 标签页重新可见都会改变或冻结布局，
@@ -545,6 +550,30 @@
     if (!page) return;
     e.preventDefault();
     navigate(page);
+  });
+
+  /* 跨文档页签（如「个人PM」是独立页面，不能走 SPA 路由）：
+     点击后先让高亮块滑到位再跳转，保证所有页签手感一致。
+     规范：新增跨文档页签不要在 #navLinks 里加 data-nav。 */
+  var navLeaving = false;
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest(".nav-link") : null;
+    if (!a || a.dataset.page) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var href = a.getAttribute("href") || "";
+    if (!href || href.charAt(0) === "#") return;
+    if (href === location.pathname) return;
+    e.preventDefault();
+    if (navLeaving) return;
+    navLeaving = true;
+    document.querySelectorAll(".nav-link").forEach(function (x) {
+      var on = x === a;
+      x.classList.toggle("active", on);
+      if (on) x.setAttribute("aria-current", "page");
+      else x.removeAttribute("aria-current");
+    });
+    slideTo(a);
+    setTimeout(function () { location.href = href; }, 340);
   });
 
   /* 浏览器前进/后退（也覆盖旧的 #hash 变化）：

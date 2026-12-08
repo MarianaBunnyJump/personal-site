@@ -255,11 +255,12 @@
   var navBox = document.getElementById("navLinks");
   var ind = document.getElementById("navInd");
   var indTarget = navBox && navBox.querySelector(".nav-link.active");
-  function moveInd() {
-    if (!ind || !indTarget) return;
-    ind.style.width = indTarget.offsetWidth + "px";
-    ind.style.transform = "translateX(" + indTarget.offsetLeft + "px)";
+  function slideTo(el) {
+    if (!ind || !el) return;
+    ind.style.width = el.offsetWidth + "px";
+    ind.style.transform = "translateX(" + el.offsetLeft + "px)";
   }
+  function moveInd() { slideTo(indTarget); }
   /* 定位时临时关掉过渡，避免高亮块从首页位置滑过来；定位完成再恢复 */
   function placeInd() {
     var ready = navBox && navBox.classList.contains("ready");
@@ -273,6 +274,27 @@
   window.addEventListener("load", placeInd);
   window.addEventListener("resize", placeInd);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeInd);
+
+  /* 跨文档页签：先滑动高亮块再跳转（与主站一致） */
+  var leaving = false;
+  if (navBox) navBox.addEventListener("click", function (e) {
+    var a = e.target.closest(".nav-link");
+    if (!a) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var href = a.getAttribute("href") || "";
+    if (!href || href === location.pathname) return;
+    e.preventDefault();
+    if (leaving) return;
+    leaving = true;
+    [].slice.call(navBox.querySelectorAll(".nav-link")).forEach(function (x) {
+      var on = x === a;
+      x.classList.toggle("active", on);
+      if (on) x.setAttribute("aria-current", "page");
+      else x.removeAttribute("aria-current");
+    });
+    slideTo(a);
+    setTimeout(function () { location.href = href; }, 340);
+  });
 
   session();
 })();
