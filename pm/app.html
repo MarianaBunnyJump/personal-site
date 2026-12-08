@@ -818,7 +818,11 @@
   .tn-foot{margin-top:9px; padding-top:8px; border-top:1px solid rgba(130,118,92,.16);
     font-size:9.5px; color:#A9A392}
   .tn-foot b{color:#6E6A5C; font-weight:500}
+  /* 收起时把条数摆在头部，避免只剩一个空条让人以为没刷新 */
+  .tn-pill{display:none; margin-left:auto; font-size:9.5px; letter-spacing:.04em; color:#9A9484}
   .todaynote.fold{width:auto}
+  .todaynote.fold .tn-pill{display:inline-block}
+  .todaynote.fold .tn-fold{margin-left:8px}
   .todaynote.fold .tn-list,.todaynote.fold .tn-foot{display:none}
   /* 分栏：详情右侧预留 240px 空白，便签正好贴在留白里 */
   body.split .todaynote{top:74px; right:10px; width:224px; padding:13px 13px 11px}
@@ -906,6 +910,7 @@
   <div class="tn-head">
     <span class="tn-title">今日待办</span>
     <span class="tn-date" id="tnDate"></span>
+    <span class="tn-pill" id="tnPill"></span>
     <button class="tn-fold" id="tnFold" title="收起 / 展开便签">–</button>
   </div>
   <div class="tn-list" id="tnList"></div>
@@ -2197,6 +2202,10 @@ function renderTodayNote(){
   let fold = false;
   try{ fold = localStorage.getItem(TFOLD_KEY) === '1'; }catch(e){}
   box.classList.toggle('fold', fold);
+  const pill = $('#tnPill');
+  if(pill) pill.textContent = total ? `${doneN}/${total}` : '空';
+  const fb = $('#tnFold');
+  if(fb) fb.textContent = fold ? '＋' : '–';
   markTodayScroll();
 }
 
@@ -2245,6 +2254,7 @@ $('#tnFold').addEventListener('click', e => {
   const fold = !box.classList.contains('fold');
   box.classList.toggle('fold', fold);
   try{ localStorage.setItem(TFOLD_KEY, fold ? '1' : '0'); }catch(e){}
+  renderTodayNote();   // 顺便刷头部条数与 ＋/– 图标
   markTodayScroll();
 });
 
