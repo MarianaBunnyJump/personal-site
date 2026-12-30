@@ -343,8 +343,7 @@
   .ibico svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round}
   .ibhead{flex:1; min-width:0}
   .ibtitle{font-size:13px; font-weight:500; color:var(--ink); letter-spacing:.01em; line-height:1.35; display:block}
-  .ibsub{font-size:10px; color:var(--ink4); letter-spacing:.02em; margin-top:2px; display:block}
-  .ibcount{
+    .ibcount{
     flex:0 0 auto; min-width:20px; height:18px; padding:0 6px; border-radius:9px;
     background:var(--tray); border:1px solid var(--line); color:var(--ink2);
     font-size:10.5px; line-height:16px; text-align:center;
@@ -444,7 +443,6 @@
   .ibm-statebox{display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:0}
   .ibm-pill{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; padding:3px 8px; border-radius:10px; background:var(--tray); color:var(--ink2); line-height:1.35}
   .ibm-pill.done{background:var(--ink); color:var(--bg)}
-  .ibm-statehint{font-size:10px; color:var(--ink4); letter-spacing:.01em}
   .ibm-more{
     display:flex; align-items:center; gap:5px; width:100%; text-align:left;
     padding:8px 0 7px; border-top:1px dashed var(--line); font-size:10.5px; color:var(--ink3); letter-spacing:.02em;
@@ -459,7 +457,6 @@
   .ibm-extra .olab:first-child{margin-left:0}
   .ibm-extra .din{cursor:text; width:72px}
   .ibm-extra .tin{width:190px; padding-right:22px}
-  .ibm-extra .opthint{font-size:9.5px; color:var(--ink4)}
   .ibtagpick{position:relative; display:inline-flex; align-items:center}
   .ibtagpick .ar{position:absolute; right:7px; top:50%; transform:translateY(-50%); font-size:8px; color:var(--ink4); pointer-events:none}
   .ibtagpick.open .tin{border-color:var(--ink4); background:var(--panel)}
@@ -475,8 +472,7 @@
   .ibtagopt.on{color:var(--ink)}
   .ibtagopt.on .tick{opacity:1}
   .ibtagopt .tname{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .ibm-foot{display:flex; align-items:center; gap:7px; padding:11px 16px 12px; border-top:1px solid var(--line)}
-  .ibm-note{font-size:9.5px; color:var(--ink4); letter-spacing:.02em; margin-right:auto}
+  .ibm-foot{display:flex; align-items:center; justify-content:flex-end; gap:7px; padding:11px 16px 12px; border-top:1px solid var(--line)}
 
   .tlist{margin-top:6px}
   .task{
@@ -1132,7 +1128,6 @@
           <span class="ibico"><svg viewBox="0 0 24 24"><path d="M4 13.5 6.2 5.6A1.5 1.5 0 0 1 7.7 4.5h8.6a1.5 1.5 0 0 1 1.5 1.1L20 13.5v4a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M4 13.5h4.2l1.1 2h5.4l1.1-2H20"/></svg></span>
           <span class="ibhead">
             <span class="ibtitle">待归类待办</span>
-            <span class="ibsub">随手记，之后再归类到项目</span>
           </span>
           <span class="ibcount" id="ibCount">0</span>
           <svg class="ibchev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
@@ -1267,7 +1262,7 @@
         <span class="ibm-state-k">完成状态</span>
         <span class="ibm-statebox" id="ibmState"></span>
       </div>
-      <button type="button" class="ibm-more" id="ibmMore"><span class="ar">▸</span>更多选项（优先级 / 时间 / 标签 / 节点，可不填）</button>
+      <button type="button" class="ibm-more" id="ibmMore"><span class="ar">▸</span>更多选项</button>
       <div class="ibm-extra" id="ibmExtra">
         <div class="optrow">
           <span class="olab">优先级</span>
@@ -1292,12 +1287,10 @@
             <span class="ar">▾</span>
             <div class="ibtagmenu"><div class="ibtagmenu-list" id="ibmTagMenu"></div></div>
           </span>
-          <span class="opthint">可不填</span>
         </div>
       </div>
     </div>
     <div class="ibm-foot">
-      <span class="ibm-note">确认后从待归类移除</span>
       <button type="button" class="tebtn" id="ibmCancel">取消</button>
       <button type="button" class="tebtn solid" id="ibmOk">归类到项目</button>
     </div>
@@ -1666,7 +1659,7 @@ function renderInbox(){
   const { un, dn } = sortedInbox();
   let html = un.map(inboxRowHTML).join('');
   if(dn.length) html += `<div class="ibsep">已完成 ${dn.length}</div>` + dn.map(inboxRowHTML).join('');
-  if(!un.length && !dn.length) html = `<div class="ibempty">还没有待归类待办<br>在上面输入一条，回车就记下</div>`;
+  if(!un.length && !dn.length) html = `<div class="ibempty">还没有待归类待办</div>`;
   const keepScroll = list.scrollTop;
   list.innerHTML = html;
   if(list.scrollTop !== keepScroll) list.scrollTop = keepScroll;
@@ -1841,8 +1834,8 @@ function openInboxModal(id){
   fillInboxProjectSelect();
   $('#ibmTitle').value = it.text;
   $('#ibmState').innerHTML = it.done
-    ? `<span class="ibm-pill done">✓ 已完成</span><span class="ibm-statehint">归类后保留完成状态，在项目里直接算已完成</span>`
-    : `<span class="ibm-pill">待办</span><span class="ibm-statehint">归类后是未完成任务，之后可在项目里改状态</span>`;
+    ? `<span class="ibm-pill done">✓ 已完成</span>`
+    : `<span class="ibm-pill">待办</span>`;
   // 更多选项：默认收起，每次打开重置
   $('#ibmBox').classList.remove('extraopen');
   [...$('#ibmPri').children].forEach(b => b.classList.toggle('on', b.dataset.pri === '2'));
