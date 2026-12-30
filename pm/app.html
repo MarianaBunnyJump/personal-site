@@ -258,10 +258,10 @@
   .dpf button:hover{color:var(--ink); background:var(--hover)}
 
   /* 筛选：可点的按钮做成淡胶囊，纯说明文字不加任何交互样式 */
-  .filters{display:flex; align-items:center; gap:12px; margin:14px 0 0; font-size:11px; flex-wrap:nowrap}
+  .filters{display:flex; align-items:center; gap:12px; row-gap:8px; margin:14px 0 0; font-size:11px; flex-wrap:wrap}
   .fgrp{display:flex; align-items:center; gap:2px; flex-wrap:nowrap; flex:0 0 auto}
   .fgrp button{
-    font-size:11px; color:var(--ink3); letter-spacing:.01em;
+    font-size:11px; color:var(--ink3); letter-spacing:.01em; white-space:nowrap;
     padding:4px 8px; border-radius:4px; line-height:1.2;
   }
   .fgrp button:hover{background:var(--hover); color:var(--ink2)}
@@ -721,8 +721,11 @@
   body.split #viewWall .newcat{margin-top:0}
   body.split #viewDetail{
     display:block; flex:1; min-width:0; height:100%; overflow-y:auto; overflow-x:hidden;
+    scrollbar-gutter:stable;
+    /* 右侧固定留出今日便签一列（便签 224 + 右边距 10），扣掉滚动条宽度后剩下区域里详情居中，高分屏不会偏右 */
+    padding-right:calc(234px - var(--sbw, 0px));
   }
-  body.split #viewDetail .detail{max-width:min(1040px, calc(100% - 268px)); margin:0 240px 0 auto; padding:24px 34px 150px}
+  body.split #viewDetail .detail{max-width:1040px; margin:0 auto; padding:24px 34px 150px}
   body.split .back{display:none}
   body.split .dtitle{margin-top:0}
 
@@ -2584,7 +2587,11 @@ function placeTodayNote(){
   const box = $('#todayNote');
   if(!box) return;
   const wall = $('#viewWall .wall');
-  const inline = ui.layout !== 'split' && window.innerWidth < 1560;
+  /* 记录详情栏滚动条宽度，给分栏居中的 padding-right 扣掉，避免偏左 7~8px */
+  const vd = $('#viewDetail');
+  if(vd) document.documentElement.style.setProperty('--sbw', (vd.offsetWidth - vd.clientWidth) + 'px');
+  /* 单页布局下项目墙宽 1120、便签宽 312 + 右边距 34：两栏留白 ≥ 358 才贴右上角悬浮，否则贴到墙顶部内嵌，避免中等分辨率（1560~1839）被便签压住 */
+  const inline = ui.layout !== 'split' && window.innerWidth < 1840;
   box.classList.toggle('inline', inline);
   if(inline){
     if(box.parentNode !== wall) wall.insertBefore(box, wall.firstElementChild);
