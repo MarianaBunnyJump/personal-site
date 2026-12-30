@@ -101,8 +101,11 @@
   }
 
   function applyState(state, version) {
+    if (!state || typeof state !== "object") return;
+    if (!Array.isArray(state.inbox)) state.inbox = [];   /* 旧云端状态没有待归类待办，兜底为空 */
     applying = true;
     S = state;
+    if (typeof window.normInbox === "function") { try { window.normInbox(); } catch (e) {} }
     ver = version;
     try { originalSave(); } catch (e) {}
     applying = false;

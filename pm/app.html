@@ -321,6 +321,163 @@
   .wallacts{display:flex; align-items:center; gap:10px}
   .wallacts .newcat{margin-top:4px}
 
+  /* ---------- 待归类待办：项目墙顶部置顶小卡片 + 更宽的浮层面板 ---------- */
+  .inboxwrap{
+    position:sticky; top:74px; z-index:24;
+    width:min(440px, 100%); margin:0 0 26px;
+  }
+  .inboxcard{
+    width:100%; display:flex; align-items:center; gap:11px; text-align:left;
+    padding:11px 14px 11px 12px; background:var(--panel);
+    border:1px solid var(--line2); border-radius:8px; box-shadow:var(--shadow);
+    transition:border-color .14s ease, box-shadow .14s ease, background .14s ease;
+  }
+  .inboxcard:hover{border-color:var(--ink4); box-shadow:0 5px 16px rgba(24,24,20,.07)}
+  .inboxwrap.open .inboxcard{border-color:var(--ink4); box-shadow:0 5px 16px rgba(24,24,20,.07)}
+  body[data-theme="dark"] .inboxcard,
+  body[data-theme="dark"] .inboxwrap.open .inboxcard{box-shadow:none}
+  .ibico{
+    flex:0 0 30px; width:30px; height:30px; border-radius:7px; background:rgba(180,70,47,.09);
+    display:flex; align-items:center; justify-content:center; color:var(--accent);
+  }
+  .ibico svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round}
+  .ibhead{flex:1; min-width:0}
+  .ibtitle{font-size:13px; font-weight:500; color:var(--ink); letter-spacing:.01em; line-height:1.35; display:block}
+  .ibsub{font-size:10px; color:var(--ink4); letter-spacing:.02em; margin-top:2px; display:block}
+  .ibcount{
+    flex:0 0 auto; min-width:20px; height:18px; padding:0 6px; border-radius:9px;
+    background:var(--tray); border:1px solid var(--line); color:var(--ink2);
+    font-size:10.5px; line-height:16px; text-align:center;
+  }
+  .ibchev{flex:0 0 auto; width:11px; height:11px; color:var(--ink4); transition:transform .18s ease}
+  .inboxwrap.open .ibchev{transform:rotate(180deg)}
+  /* 展开面板：比卡片更宽，浮层盖在下方内容上，不挤动页面布局 */
+  .ibpanel{
+    display:none; position:absolute; left:0; top:calc(100% + 8px); width:560px; max-width:calc(100vw - 40px); z-index:25;
+    background:var(--panel); border:1px solid var(--line2); border-radius:10px;
+    box-shadow:var(--shadow-panel); padding:9px 10px;
+  }
+  .inboxwrap.open .ibpanel{display:block}
+  .ibadd{display:flex; align-items:center; gap:6px; padding:0 1px 8px; border-bottom:1px solid var(--line)}
+  .ibadd input{flex:1; min-width:0; border:0; background:none; outline:none; font-size:13px; color:var(--ink); padding:7px 6px; font-family:inherit}
+  .ibadd input::placeholder{color:var(--ink4)}
+  .ibaddbtn{
+    flex:0 0 auto; width:28px; height:28px; border-radius:6px; border:1px solid var(--line2);
+    color:var(--ink2); font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center;
+  }
+  .ibaddbtn:hover{color:var(--ink); border-color:var(--ink4); background:var(--hover)}
+  .iblist{max-height:322px; overflow-y:auto; overscroll-behavior:contain; padding:5px 0 0}
+  .ibitem{position:relative; display:flex; align-items:center; gap:9px; padding:7px 8px 7px 6px; border-radius:6px; user-select:none; -webkit-user-select:none}
+  .ibitem:hover{background:var(--hover)}
+  .ibgrip{flex:0 0 12px; width:12px; font-size:12px; line-height:1; text-align:center; letter-spacing:-2px; color:var(--ink4); opacity:.5; cursor:grab; touch-action:none}
+  .ibitem:hover .ibgrip{opacity:1}
+  .ibgrip.off{visibility:hidden}
+  body.ibdragging{cursor:grabbing}
+  body.ibdragging *{user-select:none !important}
+  body.ibdragging .ibgrip{cursor:grabbing}
+  .ibcheck{flex:0 0 15px; width:15px; height:15px; border-radius:50%; box-shadow:inset 0 0 0 1px var(--line2); display:flex; align-items:center; justify-content:center; color:inherit}
+  .ibcheck:hover{box-shadow:inset 0 0 0 1px var(--ink4)}
+  .ibcheck svg{width:8px; height:8px; stroke:currentColor; fill:none; stroke-width:2; display:none}
+  .ibcheck.done{background:var(--ink); box-shadow:none; color:var(--bg)}
+  .ibcheck.done svg{display:block}
+  .ibtext{flex:1; min-width:0; font-size:13px; line-height:1.5; color:var(--ink); word-break:break-word}
+  .ibitem.done .ibtext{color:var(--ink4); text-decoration:line-through; text-decoration-color:var(--muted)}
+  .ibgo{
+    position:relative; flex:0 0 auto; font-size:10.5px; color:var(--ink3); letter-spacing:.02em; white-space:nowrap;
+    border:1px solid var(--line); border-radius:4px; padding:4px 8px; background:transparent; opacity:.78;
+  }
+  .ibitem:hover .ibgo{opacity:1}
+  .ibgo:hover{color:var(--accent); border-color:rgba(180,70,47,.45); background:var(--panel)}
+  .ibdel{flex:0 0 18px; width:18px; font-size:13px; text-align:center; color:var(--ink4); opacity:0}
+  .ibitem:hover .ibdel{opacity:1}
+  .ibdel:hover{color:var(--accent)}
+  .ibsep{display:flex; align-items:center; gap:8px; margin:7px 8px 3px; font-size:9.5px; color:var(--ink4); letter-spacing:.04em}
+  .ibsep::after{content:""; flex:1; height:1px; background:var(--line)}
+  .ibempty{padding:20px 8px 16px; text-align:center; font-size:11px; color:var(--ink4); line-height:1.7}
+  .ibitem.ilift{
+    z-index:12; background:var(--panel); border-radius:6px;
+    box-shadow:0 10px 22px rgba(24,24,20,.16), 0 0 0 1px var(--line2);
+    padding-left:8px; padding-right:8px; cursor:grabbing;
+  }
+  body[data-theme="dark"] .ibitem.ilift{box-shadow:0 12px 26px rgba(0,0,0,.5), 0 0 0 1px var(--line2)}
+  /* 分栏左栏：卡片贴左栏；面板尽量比卡片宽，但不超出左栏（#viewWall 横向裁切） */
+  body.split #viewWall .inboxwrap{top:10px; width:min(440px, 100%); margin:0 0 18px}
+  body.split #viewWall .ibpanel{width:min(560px, calc(var(--wallw, 344px) - 40px)); max-width:none}
+  @media (max-width:680px){
+    .inboxwrap{width:100%}
+    .ibpanel{max-width:calc(100vw - 32px)}
+  }
+
+  /* ---------- 待归类待办：详细编辑 · 归类到项目弹窗 ---------- */
+  .ibmodal{
+    display:none; position:fixed; inset:0; z-index:75; background:rgba(24,24,20,.3);
+    align-items:flex-start; justify-content:center; padding:11vh 20px 30px; overflow-y:auto;
+  }
+  .ibmodal.open{display:flex}
+  body[data-theme="dark"] .ibmodal{background:rgba(0,0,0,.55)}
+  .ibm{
+    position:relative; width:460px; max-width:100%; align-self:flex-start;
+    background:var(--panel); border:1px solid var(--line2); border-radius:11px; box-shadow:var(--shadow-panel);
+  }
+  .ibm-head{display:flex; align-items:center; padding:14px 16px 11px; border-bottom:1px solid var(--line)}
+  .ibm-head h3{margin:0; font-size:13px; font-weight:500; color:var(--ink); letter-spacing:.01em}
+  .ibm-x{margin-left:auto; font-size:15px; color:var(--ink4); width:20px; text-align:center}
+  .ibm-x:hover{color:var(--ink2)}
+  .ibm-body{padding:13px 16px 4px}
+  .ibm-field{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+  .ibm-field label{flex:0 0 78px; font-size:10.5px; color:var(--ink3); letter-spacing:.02em; margin:0}
+  .ibm-field label em{color:var(--accent); font-style:normal}
+  .ibm-title{
+    flex:1; min-width:0; font-size:12.5px; color:var(--ink); padding:7px 9px;
+    border:1px solid var(--line2); border-radius:5px; background:transparent; outline:none; font-family:inherit;
+  }
+  .ibm-title:focus{border-color:var(--ink4)}
+  .ibm-selwrap{position:relative; flex:1; min-width:0; display:block}
+  .ibm-selwrap::after{content:"▾"; position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:9px; color:var(--ink4); pointer-events:none}
+  .ibm-proj{
+    -webkit-appearance:none; appearance:none; width:100%; font-size:12px; color:var(--ink);
+    padding:7px 26px 7px 9px; border:1px solid var(--line2); border-radius:5px; background:transparent; outline:none; cursor:pointer; font-family:inherit;
+  }
+  .ibm-proj:focus{border-color:var(--ink4)}
+  .ibm-state{display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; margin:2px 0 11px; font-size:10.5px}
+  .ibm-state-k{flex:0 0 78px; font-size:10.5px; color:var(--ink3); letter-spacing:.02em; line-height:20px}
+  .ibm-statebox{display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:0}
+  .ibm-pill{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; padding:3px 8px; border-radius:10px; background:var(--tray); color:var(--ink2); line-height:1.35}
+  .ibm-pill.done{background:var(--ink); color:var(--bg)}
+  .ibm-statehint{font-size:10px; color:var(--ink4); letter-spacing:.01em}
+  .ibm-more{
+    display:flex; align-items:center; gap:5px; width:100%; text-align:left;
+    padding:8px 0 7px; border-top:1px dashed var(--line); font-size:10.5px; color:var(--ink3); letter-spacing:.02em;
+  }
+  .ibm-more:hover{color:var(--ink2)}
+  .ibm-more .ar{font-size:9px; display:inline-block; transition:transform .16s ease}
+  .ibm.extraopen .ibm-more .ar{transform:rotate(90deg)}
+  .ibm-extra{display:none; padding:2px 0 8px}
+  .ibm.extraopen .ibm-extra{display:block}
+  .ibm-extra .optrow{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:7px}
+  .ibm-extra .olab{margin-left:4px}
+  .ibm-extra .olab:first-child{margin-left:0}
+  .ibm-extra .din{cursor:text; width:72px}
+  .ibm-extra .tin{width:190px; padding-right:22px}
+  .ibm-extra .opthint{font-size:9.5px; color:var(--ink4)}
+  .ibtagpick{position:relative; display:inline-flex; align-items:center}
+  .ibtagpick .ar{position:absolute; right:7px; top:50%; transform:translateY(-50%); font-size:8px; color:var(--ink4); pointer-events:none}
+  .ibtagpick.open .tin{border-color:var(--ink4); background:var(--panel)}
+  .ibtagmenu{
+    display:none; position:absolute; z-index:6; top:calc(100% + 6px); left:-1px; width:220px;
+    background:var(--panel); border:1px solid var(--line2); border-radius:9px; box-shadow:var(--shadow-panel); padding:6px;
+  }
+  .ibtagpick.open .ibtagmenu{display:block}
+  .ibtagmenu-list{max-height:150px; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; scrollbar-width:thin; scrollbar-color:var(--line2) transparent}
+  .ibtagopt{width:100%; display:flex; align-items:center; gap:6px; text-align:left; font-size:11.5px; color:var(--ink2); padding:6px 8px; border-radius:5px; line-height:1.3}
+  .ibtagopt:hover{background:var(--hover); color:var(--ink)}
+  .ibtagopt .tick{width:10px; font-size:10px; color:var(--accent); opacity:0; flex:0 0 auto}
+  .ibtagopt.on{color:var(--ink)}
+  .ibtagopt.on .tick{opacity:1}
+  .ibtagopt .tname{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ibm-foot{display:flex; align-items:center; gap:7px; padding:11px 16px 12px; border-top:1px solid var(--line)}
+  .ibm-note{font-size:9.5px; color:var(--ink4); letter-spacing:.02em; margin-right:auto}
+
   .tlist{margin-top:6px}
   .task{
     display:flex; align-items:center; gap:13px; min-height:48px;
@@ -969,6 +1126,26 @@
 <main>
   <section class="view on" id="viewWall">
     <div class="wall">
+      <!-- 待归类待办：置顶小卡片按钮 + 展开浮层面板（只记内容，之后归类到项目） -->
+      <div class="inboxwrap" id="inboxWrap">
+        <button type="button" class="inboxcard" id="inboxBtn" aria-expanded="false" title="待归类待办">
+          <span class="ibico"><svg viewBox="0 0 24 24"><path d="M4 13.5 6.2 5.6A1.5 1.5 0 0 1 7.7 4.5h8.6a1.5 1.5 0 0 1 1.5 1.1L20 13.5v4a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M4 13.5h4.2l1.1 2h5.4l1.1-2H20"/></svg></span>
+          <span class="ibhead">
+            <span class="ibtitle">待归类待办</span>
+            <span class="ibsub">随手记，之后再归类到项目</span>
+          </span>
+          <span class="ibcount" id="ibCount">0</span>
+          <svg class="ibchev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+        </button>
+        <div class="ibpanel" id="ibPanel">
+          <div class="ibadd">
+            <input id="ibInput" placeholder="随手记一条，回车添加…" autocomplete="off">
+            <button type="button" class="ibaddbtn" id="ibAddBtn" title="添加">＋</button>
+          </div>
+          <div class="iblist" id="ibList"></div>
+        </div>
+      </div>
+
       <div id="sections"></div>
       <div class="wallacts">
         <button class="newcat" id="newCat">＋ 新建分类</button>
@@ -1071,6 +1248,62 @@
   </div>
 </div>
 
+<div class="ibmodal" id="ibModal">
+  <div class="ibm" id="ibmBox">
+    <div class="ibm-head">
+      <h3>详细编辑 · 归类到项目</h3>
+      <button type="button" class="ibm-x" id="ibmClose" title="关闭">×</button>
+    </div>
+    <div class="ibm-body">
+      <div class="ibm-field">
+        <label>内容</label>
+        <input class="ibm-title" id="ibmTitle" placeholder="待办内容" autocomplete="off">
+      </div>
+      <div class="ibm-field">
+        <label>归类到项目 <em>*</em></label>
+        <span class="ibm-selwrap"><select class="ibm-proj" id="ibmProj"></select></span>
+      </div>
+      <div class="ibm-state">
+        <span class="ibm-state-k">完成状态</span>
+        <span class="ibm-statebox" id="ibmState"></span>
+      </div>
+      <button type="button" class="ibm-more" id="ibmMore"><span class="ar">▸</span>更多选项（优先级 / 时间 / 标签 / 节点，可不填）</button>
+      <div class="ibm-extra" id="ibmExtra">
+        <div class="optrow">
+          <span class="olab">优先级</span>
+          <div class="seg" id="ibmPri">
+            <button type="button" data-pri="1">高</button><button type="button" data-pri="2" class="on">中</button><button type="button" data-pri="3">低</button>
+          </div>
+          <span class="olab">节点</span>
+          <button type="button" class="teNode" id="ibmNode">☆ 节点</button>
+        </div>
+        <div class="optrow">
+          <span class="olab">时间</span>
+          <span class="olab2">起</span>
+          <input class="din" id="ibmStart" placeholder="MM-DD" autocomplete="off">
+          <span class="tilde">~</span>
+          <span class="olab2">止</span>
+          <input class="din" id="ibmDue" placeholder="MM-DD" autocomplete="off">
+        </div>
+        <div class="optrow">
+          <span class="olab">标签</span>
+          <span class="ibtagpick" id="ibmTagPick">
+            <input class="tin" id="ibmTags" placeholder="手写或点选" autocomplete="off">
+            <span class="ar">▾</span>
+            <div class="ibtagmenu"><div class="ibtagmenu-list" id="ibmTagMenu"></div></div>
+          </span>
+          <span class="opthint">可不填</span>
+        </div>
+      </div>
+    </div>
+    <div class="ibm-foot">
+      <span class="ibm-note">确认后从待归类移除</span>
+      <button type="button" class="tebtn" id="ibmCancel">取消</button>
+      <button type="button" class="tebtn solid" id="ibmOk">归类到项目</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept=".json" hidden>
 
@@ -1166,6 +1399,7 @@ function seed(){
   });
 
   return {
+    inbox: [],
     cats: [
       { id: 'c1', name: '展厅项目' },
       { id: 'c2', name: '个人品牌' },
@@ -1256,11 +1490,28 @@ function refreshTodayNote(){
   if(box && box.classList.contains('on')) renderTodayNote();
 }
 
+/* 待归类待办：旧数据 / 云端旧状态里没有 inbox 时兜底成空数组，并补齐字段 */
+function normInbox(){
+  if(!Array.isArray(S.inbox)) S.inbox = [];
+  const seen = new Set();
+  S.inbox = S.inbox.filter(x => x && typeof x === 'object' && String(x.text == null ? '' : x.text).trim());
+  S.inbox.forEach((x, i) => {
+    let id = String(x.id || '').trim();
+    if(!id || seen.has(id)){ id = nid('ib'); x.id = id; }
+    seen.add(id);
+    x.text = String(x.text).trim();
+    x.done = !!x.done;
+    if(typeof x.ord !== 'number' || !isFinite(x.ord)) x.ord = (i + 1) * 10;
+    if(!x.created) x.created = todayISO;
+  });
+}
+
 let S = load() || seed();
 S.projects.forEach((p, i) => {
   if(typeof p.ord !== 'number') p.ord = i * 10;
   (p.tasks || []).forEach(t => { if(!Array.isArray(t.subs)) t.subs = []; });
 });
+normInbox();
 save();
 
 const ui = {
@@ -1280,6 +1531,7 @@ const ui = {
   calFold: {},       // 日历列表里被收起的分组
   editTask: null,    // 正在行内编辑的任务 id
   editDraft: null,   // 行内编辑里「子任务拆解」草稿 { tid, subs:[{id,title,done}] }
+  ibEdit: null,      // 待归类待办：正在「详细编辑 · 归类到项目」的条目 id
   focusCat: null
 };
 
@@ -1376,7 +1628,358 @@ function renderWall(){
       }).join('')
     : `<div class="bdrop"></div>`;
 
+  renderInbox();
   renderDock();
+}
+
+/* =========================================================
+   待归类待办：项目墙顶部置顶小卡片（只记内容，之后再归类到项目）
+   ========================================================= */
+const IBOPEN_KEY = 'mypm.v2.inboxopen';
+
+function inboxAll(){ if(!Array.isArray(S.inbox)) S.inbox = []; return S.inbox; }
+function sortedInbox(){
+  const all = inboxAll();
+  const byOrd = (a, b) => (a.ord == null ? 1e9 : a.ord) - (b.ord == null ? 1e9 : b.ord);
+  return {
+    un: all.filter(x => !x.done).sort(byOrd),
+    dn: all.filter(x => x.done).sort(byOrd)
+  };
+}
+function nextInboxOrd(done){
+  const list = inboxAll().filter(x => !!x.done === !!done);
+  const max = list.reduce((m, x) => Math.max(m, typeof x.ord === 'number' ? x.ord : 0), 0);
+  return max + 10;
+}
+function inboxRowHTML(it){
+  return `<div class="ibitem${it.done ? ' done' : ''}" data-ibid="${it.id}">
+    <span class="ibgrip${it.done ? ' off' : ''}" title="${it.done ? '' : '长按拖动排序'}">⠿</span>
+    <button type="button" class="ibcheck${it.done ? ' done' : ''}" data-ibchk="${it.id}" aria-label="切换完成"><svg viewBox="0 0 12 12"><path d="M1.5 6.5l3 3 6-7"/></svg></button>
+    <div class="ibtext">${esc(it.text)}</div>
+    <button type="button" class="ibgo" data-ibgo="${it.id}">归类 →</button>
+    <button type="button" class="ibdel" data-ibdel="${it.id}" title="删除">×</button>
+  </div>`;
+}
+function renderInbox(){
+  const list = $('#ibList'); if(!list) return;
+  const all = inboxAll();
+  const { un, dn } = sortedInbox();
+  let html = un.map(inboxRowHTML).join('');
+  if(dn.length) html += `<div class="ibsep">已完成 ${dn.length}</div>` + dn.map(inboxRowHTML).join('');
+  if(!un.length && !dn.length) html = `<div class="ibempty">还没有待归类待办<br>在上面输入一条，回车就记下</div>`;
+  const keepScroll = list.scrollTop;
+  list.innerHTML = html;
+  if(list.scrollTop !== keepScroll) list.scrollTop = keepScroll;
+  const cnt = $('#ibCount');
+  if(cnt) cnt.textContent = all.length;
+}
+function setInboxOpen(open, persist){
+  const wrap = $('#inboxWrap'), btn = $('#inboxBtn');
+  if(!wrap) return;
+  wrap.classList.toggle('open', !!open);
+  if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(persist){ try{ localStorage.setItem(IBOPEN_KEY, open ? '1' : '0'); }catch(e){} }
+  if(open) closeInboxTagMenu();
+}
+function addInboxItem(){
+  const inp = $('#ibInput'); if(!inp) return;
+  const text = inp.value.trim();
+  if(!text){ inp.focus(); return; }
+  const minUn = Math.min(100, ...inboxAll().filter(x => !x.done).map(x => typeof x.ord === 'number' ? x.ord : 100));
+  S.inbox.unshift({ id: nid('ib'), text, done: false, ord: minUn - 10, created: todayISO });
+  inp.value = '';
+  save();
+  renderInbox();
+  const list = $('#ibList'); if(list) list.scrollTop = 0;
+  toast('已添加');
+  inp.focus();
+}
+
+/* ---------- 待归类待办：长按拖动排序（只有未完成能拖，已完成固定沉底） ---------- */
+const IBPRESS_MS = 260;
+let ibPress = null, ibPressTimer = null;
+
+function cancelInboxPress(){
+  clearTimeout(ibPressTimer);
+  const d = ibPress;
+  ibPress = null;
+  if(!d) return;
+  d.row.classList.remove('ilift');
+  document.body.classList.remove('ibdragging');
+  try{ d.row.releasePointerCapture(d.id); }catch(err){}
+}
+function inboxAutoScroll(y){
+  const list = $('#ibList'); if(!list) return;
+  const r = list.getBoundingClientRect();
+  if(list.scrollHeight <= list.clientHeight + 1) return;
+  if(y < r.top + 26) list.scrollTop -= 12;
+  else if(y > r.bottom - 26) list.scrollTop += 12;
+}
+function onInboxDown(e){
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const list = $('#ibList'); if(!list || !list.contains(e.target)) return;
+  if(e.target.closest('.ibcheck, .ibgo, .ibdel, input, button')) return;
+  const row = e.target.closest('.ibitem');
+  if(!row || row.classList.contains('done')) return;
+  cancelInboxPress();
+  ibPress = { row, x: e.clientX, y: e.clientY, id: e.pointerId, on: false, order0: sortedInbox().un.map(x => x.id).join(',') };
+  clearTimeout(ibPressTimer);
+  ibPressTimer = setTimeout(() => {
+    const d = ibPress; if(!d) return;
+    d.on = true;
+    d.row.classList.add('ilift');
+    document.body.classList.add('ibdragging');
+    try{ d.row.setPointerCapture(d.id); }catch(err){}
+    try{ navigator.vibrate && navigator.vibrate(8); }catch(err){}
+  }, IBPRESS_MS);
+}
+function onInboxMove(e){
+  const d = ibPress; if(!d) return;
+  if(!d.on){
+    if(Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8) cancelInboxPress();
+    return;
+  }
+  e.preventDefault();
+  const list = $('#ibList'); if(!list) return;
+  const rows = [...list.querySelectorAll('.ibitem')].filter(el => el !== d.row && !el.classList.contains('done'));
+  const y = e.clientY;
+  const anchor = rows.find(el => { const r = el.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+  if(anchor){
+    if(anchor.previousElementSibling !== d.row) list.insertBefore(d.row, anchor);
+  } else {
+    const firstDone = list.querySelector('.ibsep');
+    if(firstDone){
+      if(d.row.nextElementSibling !== firstDone) list.insertBefore(d.row, firstDone);
+    } else if(list.lastElementChild !== d.row){
+      list.appendChild(d.row);
+    }
+  }
+  inboxAutoScroll(y);
+}
+function onInboxUp(){
+  const d = ibPress; if(!d) return;
+  if(!d.on){ cancelInboxPress(); return; }
+  clearTimeout(ibPressTimer);
+  const row = d.row, order0 = d.order0;
+  ibPress = null;
+  row.classList.remove('ilift');
+  document.body.classList.remove('ibdragging');
+  try{ row.releasePointerCapture(d.id); }catch(err){}
+  const list = $('#ibList'); if(!list) return;
+  const ids = [...list.querySelectorAll('.ibitem')].filter(el => !el.classList.contains('done')).map(el => el.dataset.ibid);
+  if(ids.join(',') === order0){ renderInbox(); return; }
+  ids.forEach((id, i) => {
+    const it = inboxAll().find(x => x.id === id);
+    if(it) it.ord = (i + 1) * 10;
+  });
+  save();
+  renderInbox();
+  toast('已保存排序');
+}
+
+/* ---------- 待归类待办：详细编辑 · 归类到项目 ---------- */
+function inboxProjectGroups(){
+  const plist = S.projects
+    .filter(p => p.status === 'active' || p.status === 'paused')
+    .sort((a, b) => (a.ord || 0) - (b.ord || 0));
+  const groups = [];
+  S.cats.forEach(c => {
+    const list = plist.filter(p => p.cat === c.id);
+    if(list.length) groups.push({ label: c.name, list });
+  });
+  const catIds = new Set(S.cats.map(c => c.id));
+  const none = plist.filter(p => !p.cat || !catIds.has(p.cat));
+  if(none.length) groups.push({ label: '未分类', list: none });
+  return groups;
+}
+function fillInboxProjectSelect(){
+  const sel = $('#ibmProj'); if(!sel) return;
+  const groups = inboxProjectGroups();
+  sel.innerHTML = `<option value="">请选择项目…</option>` + groups.map(g =>
+    `<optgroup label="${esc(g.label)}">${g.list.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</optgroup>`
+  ).join('');
+}
+function paintInboxTagMenu(){
+  const pick = $('#ibmTagPick'), list = $('#ibmTagMenu'), inp = $('#ibmTags');
+  if(!pick || !list || !inp) return;
+  const p = byId($('#ibmProj').value);
+  const pool = p ? projectTags(p) : [];
+  if(!p){
+    list.innerHTML = `<div class="tagempty">先选好归类到的项目，再列这个项目已有的标签<br>也可以直接手写，逗号分隔</div>`;
+    return;
+  }
+  const { selected, filter } = parseTagInput(inp.value, pool);
+  const items = pool.filter(g => !filter || g.includes(filter));
+  list.innerHTML = items.length
+    ? items.map(g => `<button type="button" class="ibtagopt${selected.includes(g) ? ' on' : ''}" data-ibtag="${esc(g)}"><span class="tick">✓</span><span class="tname">${esc(g)}</span></button>`).join('')
+    : `<div class="tagempty">${pool.length ? '项目里没有匹配「' + esc(filter) + '」的标签<br>直接手写，归类后会在项目里新建' : '这个项目还没有标签<br>直接手写就行，归类后会在项目里新建'}</div>`;
+}
+function openInboxTagMenu(){
+  const pick = $('#ibmTagPick'); if(!pick) return;
+  pick.classList.add('open');
+  paintInboxTagMenu();
+}
+function closeInboxTagMenu(){
+  const pick = $('#ibmTagPick');
+  if(pick) pick.classList.remove('open');
+}
+function toggleInboxTag(tag){
+  const inp = $('#ibmTags'); if(!inp) return;
+  const p = byId($('#ibmProj').value);
+  const pool = p ? projectTags(p) : [];
+  const parts = String(inp.value || '').split(/[,，、]/).map(x => x.trim()).filter(Boolean);
+  const last = parts[parts.length - 1] || '';
+  const sel = last && !pool.includes(last) ? parts.slice(0, -1) : parts.slice();
+  const i = sel.indexOf(tag);
+  if(i >= 0) sel.splice(i, 1); else sel.push(tag);
+  inp.value = sel.join(', ');
+}
+function openInboxModal(id){
+  const it = inboxAll().find(x => x.id === id);
+  if(!it) return;
+  ui.ibEdit = id;
+  fillInboxProjectSelect();
+  $('#ibmTitle').value = it.text;
+  $('#ibmState').innerHTML = it.done
+    ? `<span class="ibm-pill done">✓ 已完成</span><span class="ibm-statehint">归类后保留完成状态，在项目里直接算已完成</span>`
+    : `<span class="ibm-pill">待办</span><span class="ibm-statehint">归类后是未完成任务，之后可在项目里改状态</span>`;
+  // 更多选项：默认收起，每次打开重置
+  $('#ibmBox').classList.remove('extraopen');
+  [...$('#ibmPri').children].forEach(b => b.classList.toggle('on', b.dataset.pri === '2'));
+  const nd = $('#ibmNode'); nd.classList.remove('on'); nd.textContent = '☆ 节点';
+  ['#ibmStart', '#ibmDue'].forEach(s => { const el = $(s); el.value = ''; delete el.dataset.iso; el.classList.remove('filled'); });
+  $('#ibmTags').value = '';
+  closeInboxTagMenu();
+  $('#ibModal').classList.add('open');
+}
+function closeInboxModal(){
+  const m = $('#ibModal'); if(m) m.classList.remove('open');
+  ui.ibEdit = null;
+  closeInboxTagMenu();
+}
+function confirmInboxClassify(){
+  const it = inboxAll().find(x => x.id === ui.ibEdit);
+  if(!it){ closeInboxModal(); return; }
+  const titleEl = $('#ibmTitle');
+  const title = titleEl.value.trim();
+  if(!title){ toast('内容不能为空'); titleEl.focus(); return; }
+  const pid = $('#ibmProj').value;
+  const p = byId(pid);
+  if(!p || (p.status !== 'active' && p.status !== 'paused')){ toast('请选择要归类到的项目'); $('#ibmProj').focus(); return; }
+  const s = parseShort($('#ibmStart').value);
+  let e = parseShort($('#ibmDue').value) || s;
+  if(s && e && e < s) e = s;
+  const priBtn = $('#ibmPri button.on');
+  const pri = priBtn ? +priBtn.dataset.pri : 2;
+  const tags = [...new Set($('#ibmTags').value.split(/[,，、]/).map(x => x.trim()).filter(Boolean))];
+  const t = {
+    id: nid('t'),
+    title,
+    state: it.done ? 'done' : 'todo',
+    pri,
+    start: s,
+    due: e,
+    tags,
+    node: $('#ibmNode').classList.contains('on'),
+    created: it.created || todayISO
+  };
+  p.tasks.push(t);
+  if(t.due && (!p.due || t.due > p.due)) p.due = t.due;
+  p.updated = '刚刚';
+  S.inbox = inboxAll().filter(x => x.id !== it.id);
+  closeInboxModal();
+  save();
+  renderWall();
+  renderCalendar();
+  if(ui.view === 'detail' && byId(ui.id)) renderDetail();
+  toast('已归类到「' + p.name + '」' + (it.done ? '（保留已完成）' : ''));
+}
+
+function bindInbox(){
+  const wrap = $('#inboxWrap'), btn = $('#inboxBtn'), list = $('#ibList');
+  if(!wrap || !btn || !list) return;
+  let open0 = false;
+  try{ open0 = localStorage.getItem(IBOPEN_KEY) === '1'; }catch(e){}
+  setInboxOpen(open0, false);
+
+  btn.addEventListener('click', () => setInboxOpen(!wrap.classList.contains('open'), true));
+  $('#ibAddBtn').addEventListener('click', addInboxItem);
+  $('#ibInput').addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); addInboxItem(); }
+    if(e.key === 'Escape'){ e.stopPropagation(); }
+  });
+
+  list.addEventListener('click', e => {
+    const chk = e.target.closest('[data-ibchk]');
+    if(chk){
+      const it = inboxAll().find(x => x.id === chk.dataset.ibchk); if(!it) return;
+      it.done = !it.done;
+      if(!it.done) it.ord = nextInboxOrd(false);
+      save();
+      renderInbox();
+      toast(it.done ? '已完成，已沉到底部' : '已恢复为未完成');
+      return;
+    }
+    const del = e.target.closest('[data-ibdel]');
+    if(del){
+      const id = del.dataset.ibdel;
+      S.inbox = inboxAll().filter(x => x.id !== id);
+      if(ui.ibEdit === id) closeInboxModal();
+      save();
+      renderInbox();
+      toast('已删除这一条');
+      return;
+    }
+    const go = e.target.closest('[data-ibgo]');
+    if(go) openInboxModal(go.dataset.ibgo);
+  });
+
+  list.addEventListener('pointerdown', onInboxDown);
+  window.addEventListener('pointermove', onInboxMove);
+  window.addEventListener('pointerup', onInboxUp);
+  window.addEventListener('pointercancel', cancelInboxPress);
+  window.addEventListener('blur', cancelInboxPress);
+  list.addEventListener('wheel', () => { if(ibPress && !ibPress.on) cancelInboxPress(); }, { passive: true });
+
+  /* 弹窗 */
+  const modal = $('#ibModal');
+  modal.addEventListener('click', e => { if(e.target === modal) closeInboxModal(); });
+  $('#ibmClose').addEventListener('click', closeInboxModal);
+  $('#ibmCancel').addEventListener('click', closeInboxModal);
+  $('#ibmOk').addEventListener('click', confirmInboxClassify);
+  $('#ibmMore').addEventListener('click', () => $('#ibmBox').classList.toggle('extraopen'));
+  $('#ibmPri').addEventListener('click', e => {
+    const b = e.target.closest('[data-pri]'); if(!b) return;
+    [...$('#ibmPri').children].forEach(x => x.classList.toggle('on', x === b));
+  });
+  $('#ibmNode').addEventListener('click', () => {
+    const b = $('#ibmNode');
+    b.classList.toggle('on');
+    b.textContent = b.classList.contains('on') ? '★ 节点' : '☆ 节点';
+  });
+  $('#ibmTitle').addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); confirmInboxClassify(); }
+  });
+  /* 弹窗里的标签输入 + 下拉（复用项目已有标签） */
+  const tagInp = $('#ibmTags'), tagPick = $('#ibmTagPick');
+  tagInp.addEventListener('focus', openInboxTagMenu);
+  tagInp.addEventListener('input', () => { if(!tagPick.classList.contains('open')) openInboxTagMenu(); else paintInboxTagMenu(); });
+  $('#ibmProj').addEventListener('change', () => { if(tagPick.classList.contains('open')) paintInboxTagMenu(); });
+  $('#ibmTagMenu').addEventListener('pointerdown', e => { if(e.target.closest('.ibtagopt')) e.preventDefault(); });
+  $('#ibmTagMenu').addEventListener('click', e => {
+    const opt = e.target.closest('[data-ibtag]'); if(!opt) return;
+    toggleInboxTag(opt.dataset.ibtag);
+    paintInboxTagMenu();
+  });
+  tagPick.querySelector('.ar').addEventListener('click', e => {
+    e.stopPropagation();
+    if(tagPick.classList.contains('open')) closeInboxTagMenu();
+    else { openInboxTagMenu(); tagInp.focus(); }
+  });
+  document.addEventListener('pointerdown', e => {
+    if(!e.target.closest || !e.target.closest('#ibmTagPick')) closeInboxTagMenu();
+  }, true);
+  $('#ibmExtra').addEventListener('scroll', closeInboxTagMenu, { passive: true });
 }
 
 /* =========================================================
@@ -1968,7 +2571,7 @@ function bindDetailRoot(){
     if(!e.target.closest || !e.target.closest('#viewDetail .tagpick')) closeTagMenus();
   }, true);
   root.addEventListener('wheel', () => { cancelTaskPress(); closeTagMenus(); }, { passive: true });
-  document.addEventListener('touchmove', e => { if((tpress && tpress.on) || sdrag) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', e => { if((tpress && tpress.on) || sdrag || (ibPress && ibPress.on)) e.preventDefault(); }, { passive: false });
 
   root.addEventListener('blur', e => {
     const el = e.target;
@@ -2594,7 +3197,9 @@ function placeTodayNote(){
   const inline = ui.layout !== 'split' && window.innerWidth < 1840;
   box.classList.toggle('inline', inline);
   if(inline){
-    if(box.parentNode !== wall) wall.insertBefore(box, wall.firstElementChild);
+    const ib = wall.querySelector('#inboxWrap');
+    const anchor = ib ? ib.nextSibling : wall.firstElementChild;
+    if(box.parentNode !== wall) wall.insertBefore(box, anchor);
   }else if(box.parentNode !== document.body){
     document.body.insertBefore(box, $('.dock'));
   }
@@ -3131,7 +3736,7 @@ function download(name, text, type){
 const stamp = () => todayISO.replace(/-/g, '');
 
 $('#expJson').addEventListener('click', () => {
-  download('mypm-backup-' + stamp() + '.json', JSON.stringify({ v: 2, cats: S.cats, projects: S.projects }, null, 2));
+  download('mypm-backup-' + stamp() + '.json', JSON.stringify({ v: 2, cats: S.cats, projects: S.projects, inbox: S.inbox || [] }, null, 2));
   closePanel('pop'); toast('已导出备份');
 });
 
@@ -3155,8 +3760,10 @@ $('#importFile').addEventListener('change', e => {
     try{
       const d = JSON.parse(fr.result);
       if(!d || !Array.isArray(d.projects) || !Array.isArray(d.cats)) throw new Error('bad');
-      S = { cats: d.cats, projects: d.projects };
+      S = { cats: d.cats, projects: d.projects, inbox: Array.isArray(d.inbox) ? d.inbox : [] };
       S.projects.forEach((p, i) => { if(typeof p.ord !== 'number') p.ord = i * 10; });
+      normInbox();
+      closeInboxModal();
       save(); renderWall(); renderCalendar();
       if(ui.view === 'detail'){ ui.view = 'wall'; switchView('wall'); }
       closePanel('pop');
@@ -3293,7 +3900,8 @@ window.addEventListener('resize', () => applyWallW(wallW, false));
 
 $('#clearAll').addEventListener('click', () => {
   if(!confirm('清空所有项目与分类？此操作不可恢复。')) return;
-  S = { cats: [], projects: [] };
+  S = { cats: [], projects: [], inbox: [] };
+  closeInboxModal();
   save(); renderWall(); renderCalendar();
   ui.view = 'wall'; switchView('wall');
   closePanel('pop'); toast('已清空数据');
@@ -3302,6 +3910,8 @@ $('#clearAll').addEventListener('click', () => {
 $('#resetSeed').addEventListener('click', () => {
   S = seed();
   S.projects.forEach((p, i) => { p.ord = i * 10; });
+  normInbox();
+  closeInboxModal();
   save(); renderWall(); renderCalendar();
   ui.view = 'wall'; switchView('wall');
   closePanel('pop'); toast('已恢复示例数据');
@@ -3316,7 +3926,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if(e.key === 'Escape'){ closePanel('pop'); closePanel('bin'); closePanel('cal'); closePanel('taskbin'); closeDp(true); closeConfirm(); closeNp(); }
+  if(e.key === 'Escape'){ closePanel('pop'); closePanel('bin'); closePanel('cal'); closePanel('taskbin'); closeDp(true); closeConfirm(); closeNp(); closeInboxModal(); }
 });
 
 /* =========================================================
@@ -3344,6 +3954,7 @@ if(ui.layout === 'split'){
   if(first) ui.id = first.id;
 }
 bindDetailRoot();
+bindInbox();
 renderWall();
 renderBin();
 renderCalendar();
