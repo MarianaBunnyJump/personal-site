@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人 PM · 修改示意图（待归类待办）</title>
+<style>
+  :root{
+    --bg:#FAFAF7;
+    --panel:#FFFFFF;
+    --ink:#1A1A1A;
+    --ink2:#6E6E73;
+    --ink3:#97978F;
+    --ink4:#BEBEB6;
+    --line:#E3E3D9;
+    --line2:#D3D3C7;
+    --rule:#DCDCD0;
+    --hover:#F6F6F1;
+    --tray:#F3F3ED;
+    --accent:#B4462F;
+    --muted:#C3C3B8;
+    --shadow:0 1px 2px rgba(0,0,0,.04);
+    --shadow-panel:0 22px 60px rgba(24,24,20,.13);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:#EDECE5; color:var(--ink);
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+    padding-bottom:64px;
+  }
+  button{font-family:inherit; cursor:pointer; background:none; border:0; color:inherit; padding:0; outline:none}
+  input,select{font-family:inherit}
+  ::selection{background:rgba(180,70,47,.15)}
+
+  /* ===== 示意页外壳（不属于应用本体） ===== */
+  .demobar{
+    position:sticky; top:0; z-index:80; height:46px; display:flex; align-items:center; gap:10px;
+    padding:0 24px; background:#1B1B1A; color:#EDECE6; font-size:12px; letter-spacing:.02em;
+  }
+  .demobar .bdot{width:6px; height:6px; border-radius:50%; background:#E0785C; flex:0 0 auto}
+  .demobar b{font-weight:500}
+  .demobar .tip{margin-left:auto; font-size:11px; color:#9C9A92}
+
+  .screen{
+    width:min(1180px, calc(100vw - 48px));
+    margin:24px auto 0;
+    background-color:#FBFBF7;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(26,26,26,.05) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(90deg, rgba(26,26,26,.05) 0 1px, transparent 1px 32px);
+    border:1px solid var(--line2); border-radius:14px; overflow:hidden;
+    box-shadow:0 24px 60px rgba(24,24,20,.12);
+  }
+
+  /* ===== 应用本体样式（照搬 pm/app.html） ===== */
+  .topbar{
+    display:flex; align-items:center;
+    max-width:1120px; margin:0 auto; padding:0 28px; height:60px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{font-size:16px; font-weight:500; letter-spacing:-.02em; color:var(--ink)}
+  .tb-right{margin-left:auto; display:flex; align-items:center; gap:6px}
+  .icon{width:34px; height:34px; display:flex; align-items:center; justify-content:center; border-radius:6px; color:var(--ink3)}
+  .icon svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.4}
+
+  .wall{max-width:1120px; margin:0 auto; padding:44px 28px 64px}
+  .shead{display:flex; align-items:center; gap:9px; margin-bottom:13px; padding-bottom:10px; border-bottom:1px solid var(--rule)}
+  .shead + .grid{margin-bottom:34px}
+  .sname{font-size:13px; font-weight:500; letter-spacing:.01em; padding-bottom:2px}
+  .sact{margin-left:auto}
+  .sact button{font-size:10.5px; color:var(--ink4); letter-spacing:.02em}
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; border-radius:8px}
+  .card{
+    background:var(--panel); border:1px solid var(--rule); border-radius:8px;
+    padding:16px 18px 14px; display:flex; flex-direction:column; min-height:160px;
+    box-shadow:var(--shadow);
+  }
+  .crow{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px}
+  .clabel{font-size:10px; color:var(--ink4); letter-spacing:.06em; display:flex; align-items:center; gap:5px}
+  .clabel i{width:4px; height:4px; border-radius:50%; background:var(--muted); display:block}
+  .clabel.pause i{background:transparent; box-shadow:inset 0 0 0 1px var(--muted)}
+  .date{font-size:10.5px; color:var(--ink4); user-select:none}
+  .cname{font-size:17px; line-height:1.45; font-weight:500; letter-spacing:-.01em; margin:0}
+  .cgoal{font-size:12.5px; line-height:1.6; color:var(--ink2); margin:7px 0 0}
+  .cbot{margin-top:auto; padding-top:18px}
+  .prog{height:2px; background:var(--line); border-radius:1px; overflow:hidden}
+  .prog i{display:block; height:100%; background:var(--ink)}
+  .prog.muted i{background:var(--muted)}
+  .cmeta{display:flex; gap:6px; font-size:10.5px; color:var(--ink3); margin-top:8px}
+  .cmeta .sep{color:var(--ink4)}
+  .newcat{
+    display:inline-flex; align-items:center; gap:6px; margin-top:4px;
+    font-size:11px; color:var(--ink4); border:1px dashed var(--line2);
+    padding:7px 13px; border-radius:6px;
+  }
+  .wallacts{display:flex; gap:10px; margin-top:6px}
+
+  /* ===== 新增①：待归类待办 · 置顶小卡片按钮 ===== */
+  .inboxwrap{
+    position:sticky; top:74px; z-index:24;
+    width:440px; max-width:100%; margin:0 0 26px;
+  }
+  .inboxcard{
+    position:relative; width:100%; display:flex; align-items:center; gap:11px; text-align:left;
+    padding:11px 14px 11px 12px; background:var(--panel);
+    border:1px solid var(--line2); border-radius:8px; box-shadow:var(--shadow);
+    transition:border-color .14s ease, box-shadow .14s ease, background .14s ease;
+  }
+  .inboxcard:hover{border-color:var(--ink4); box-shadow:0 5px 16px rgba(24,24,20,.07)}
+  .inboxwrap.open .inboxcard{border-color:var(--ink4); box-shadow:0 5px 16px rgba(24,24,20,.07)}
+  .ibico{
+    flex:0 0 30px; width:30px; height:30px; border-radius:7px; background:#FBF1ED;
+    display:flex; align-items:center; justify-content:center; color:var(--accent);
+  }
+  .ibico svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round}
+  .ibhead{flex:1; min-width:0}
+  .ibtitle{font-size:13px; font-weight:500; color:var(--ink); letter-spacing:.01em; line-height:1.35; display:block}
+    .ibcount{
+    flex:0 0 auto; min-width:20px; height:18px; padding:0 6px; border-radius:9px;
+    background:var(--tray); border:1px solid var(--line); color:var(--ink2);
+    font-size:10.5px; line-height:16px; text-align:center;
+  }
+  .ibchev{flex:0 0 auto; width:11px; height:11px; color:var(--ink4); transition:transform .18s ease}
+  .inboxwrap.open .ibchev{transform:rotate(180deg)}
+
+  /* 展开面板：浮层盖在下方分类卡片上方，不挤动页面布局 */
+  .ibpanel{
+    display:none; position:absolute; left:0; top:calc(100% + 8px); width:560px; max-width:calc(100vw - 40px); z-index:25;
+    background:var(--panel); border:1px solid var(--line2); border-radius:10px;
+    box-shadow:var(--shadow-panel); padding:9px 9px 7px;
+  }
+  .inboxwrap.open .ibpanel{display:block}
+  .ibadd{position:relative; display:flex; align-items:center; gap:6px; padding:0 1px 8px; border-bottom:1px solid var(--line)}
+  .ibadd input{
+    flex:1; min-width:0; border:0; background:none; outline:none;
+    font-size:12.5px; color:var(--ink); padding:6px 4px;
+  }
+  .ibadd input::placeholder{color:var(--ink4)}
+  .ibaddbtn{
+    flex:0 0 auto; width:26px; height:26px; border-radius:6px; border:1px solid var(--line2);
+    color:var(--ink2); font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center;
+  }
+  .ibaddbtn:hover{color:var(--ink); border-color:var(--ink4); background:var(--hover)}
+  .iblist{max-height:246px; overflow-y:auto; overscroll-behavior:contain; padding:4px 0 0}
+  .ibitem{
+    position:relative; display:flex; align-items:center; gap:8px; padding:6px 7px 6px 5px; border-radius:6px;
+  }
+  .ibitem:hover{background:var(--hover)}
+  .ibgrip{
+    flex:0 0 12px; width:12px; font-size:12px; line-height:1; text-align:center; letter-spacing:-2px;
+    color:var(--ink4); opacity:.5; cursor:grab; user-select:none; touch-action:none;
+  }
+  .ibitem:hover .ibgrip{opacity:1}
+  .ibgrip.off{visibility:hidden}
+  body.ibdragging .ibgrip{cursor:grabbing}
+  .ibcheck{
+    flex:0 0 14px; width:14px; height:14px; border-radius:50%;
+    box-shadow:inset 0 0 0 1px var(--line2); display:flex; align-items:center; justify-content:center; color:inherit;
+  }
+  .ibcheck:hover{box-shadow:inset 0 0 0 1px var(--ink4)}
+  .ibcheck svg{width:8px; height:8px; stroke:currentColor; fill:none; stroke-width:2; display:none}
+  .ibcheck.done{background:var(--ink); box-shadow:none; color:var(--bg)}
+  .ibcheck.done svg{display:block}
+  .ibtext{flex:1; min-width:0; font-size:12.5px; line-height:1.5; color:var(--ink); word-break:break-word}
+  .ibitem.done .ibtext{color:var(--ink4); text-decoration:line-through; text-decoration-color:var(--muted)}
+  .ibgo{
+    position:relative; flex:0 0 auto; font-size:10px; color:var(--ink3); letter-spacing:.02em; white-space:nowrap;
+    border:1px solid var(--line); border-radius:4px; padding:3px 6px; background:transparent; opacity:.75;
+  }
+  .ibitem:hover .ibgo{opacity:1}
+  .ibgo:hover{color:var(--accent); border-color:rgba(180,70,47,.45); background:var(--panel)}
+  .ibdel{flex:0 0 16px; width:16px; font-size:13px; text-align:center; color:var(--ink4); opacity:0}
+  .ibitem:hover .ibdel{opacity:1}
+  .ibdel:hover{color:var(--accent)}
+  .ibsep{display:flex; align-items:center; gap:8px; margin:6px 7px 2px; font-size:9.5px; color:var(--ink4); letter-spacing:.04em}
+  .ibsep::after{content:""; flex:1; height:1px; background:var(--line)}
+  .ibempty{padding:18px 8px 14px; text-align:center; font-size:11px; color:var(--ink4); line-height:1.7}
+  .ibitem.ilift{
+    z-index:12; background:var(--panel); border-radius:6px;
+    box-shadow:0 10px 22px rgba(24,24,20,.16), 0 0 0 1px var(--line2);
+    padding-left:7px; padding-right:7px; cursor:grabbing;
+  }
+  body.ibdragging{cursor:grabbing}
+  body.ibdragging *{user-select:none !important}
+
+  /* ===== 标注圆点 ===== */
+  .pin{
+    display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%;
+    background:var(--accent); color:#FFF; font-size:9.5px; line-height:1; letter-spacing:0; flex:0 0 auto;
+    box-shadow:0 0 0 2px var(--bg); z-index:8;
+  }
+  .pin.abs{position:absolute}
+
+  /* ===== 第二步：详细编辑 · 归类到项目（弹窗示意） ===== */
+  .stagewrap{width:min(1180px, calc(100vw - 48px)); margin:34px auto 0}
+  .stagewrap h2{
+    font-size:13px; font-weight:500; color:#3A3A36; letter-spacing:.02em; margin:0 0 12px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .stagewrap h2::before{content:""; width:14px; height:1px; background:#8A887E}
+  #modalStageBox{position:relative; max-width:100%}
+  .stage{
+    position:relative; border:1px solid #D9D7CB; border-radius:12px; background:#E6E4DA;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(26,26,26,.035) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(90deg, rgba(26,26,26,.035) 0 1px, transparent 1px 32px);
+    padding:38px 24px 42px; display:flex; justify-content:center;
+  }
+  .ibm{
+    position:relative; width:446px; max-width:100%; background:var(--panel);
+    border:1px solid var(--line2); border-radius:11px; box-shadow:var(--shadow-panel);
+  }
+  .ibm-head{display:flex; align-items:center; padding:14px 16px 11px; border-bottom:1px solid var(--line)}
+  .ibm-head h3{margin:0; font-size:13px; font-weight:500; color:var(--ink); letter-spacing:.01em}
+  .ibm-x{margin-left:auto; font-size:15px; color:var(--ink4); width:18px; text-align:center}
+  .ibm-x:hover{color:var(--ink2)}
+  .ibm-body{padding:13px 16px 4px}
+  .ibm-field{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+  .ibm-field label{flex:0 0 72px; font-size:10.5px; color:var(--ink3); letter-spacing:.02em; margin:0}
+  .ibm-field label em{color:var(--accent); font-style:normal}
+  .ibm-title{
+    flex:1; min-width:0; font-size:12.5px; color:var(--ink); padding:7px 9px;
+    border:1px solid var(--line2); border-radius:5px; background:var(--panel); outline:none;
+  }
+  .ibm-title:focus{border-color:var(--ink4)}
+  .selwrap{position:relative; flex:1; min-width:0; display:block}
+  .selwrap::after{content:"▾"; position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:9px; color:var(--ink4); pointer-events:none}
+  .ibm-proj{
+    -webkit-appearance:none; appearance:none; width:100%; font-size:12px; color:var(--ink);
+    padding:7px 26px 7px 9px; border:1px solid var(--line2); border-radius:5px; background:var(--panel); outline:none; cursor:pointer;
+  }
+  .ibm-proj:focus{border-color:var(--ink4)}
+  .ibm-state{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:2px 0 11px; font-size:10.5px}
+  .ibm-state-k{flex:0 0 72px; font-size:10.5px; color:var(--ink3); letter-spacing:.02em}
+  .ibm-pill{
+    display:inline-flex; align-items:center; gap:4px; font-size:10.5px; padding:3px 8px; border-radius:10px;
+    background:var(--tray); color:var(--ink2); line-height:1.35;
+  }
+  .ibm-pill.done{background:var(--ink); color:var(--bg)}
+  .ibm-more{
+    display:flex; align-items:center; gap:5px; width:100%; text-align:left;
+    padding:8px 0 7px; border-top:1px dashed var(--line); font-size:10.5px; color:var(--ink3); letter-spacing:.02em;
+  }
+  .ibm-more:hover{color:var(--ink2)}
+  .ibm-more .ar{font-size:9px; display:inline-block; transition:transform .16s ease}
+  .ibm.extraopen .ibm-more .ar{transform:rotate(90deg)}
+  .ibm-extra{display:none; padding:2px 0 8px}
+  .ibm.extraopen .ibm-extra{display:block}
+  .optrow{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:7px}
+  .olab{font-size:10.5px; color:var(--ink4); margin-left:4px}
+  .olab:first-child{margin-left:0}
+  .olab2{font-size:10.5px; color:var(--ink4)}
+  .seg{display:flex; gap:2px}
+  .seg button{font-size:10.5px; color:var(--ink4); padding:4px 9px; border-radius:4px; letter-spacing:.02em}
+  .seg button.on{background:var(--hover); color:var(--ink)}
+  .din,.tin{
+    border:1px solid var(--line); background:transparent; border-radius:4px;
+    font-size:10.5px; color:var(--ink2); padding:4px 7px; outline:none; width:62px;
+  }
+  .din:focus,.tin:focus{border-color:var(--ink4); background:var(--panel)}
+  .din::placeholder,.tin::placeholder{color:var(--ink4)}
+  .tin{width:160px}
+  .tilde{font-size:10.5px; color:var(--ink4)}
+  .teNode{font-size:10.5px; color:var(--ink3); padding:4px 8px; border-radius:4px}
+  .teNode.on{color:var(--accent)}
+  .ibm-foot{
+    display:flex; align-items:center; justify-content:flex-end; gap:7px; padding:11px 16px 12px; border-top:1px solid var(--line);
+  }
+  .tebtn{font-size:10.5px; color:var(--ink3); padding:5px 11px; border:1px solid var(--line2); border-radius:5px; background:none}
+  .tebtn:hover{color:var(--ink); border-color:var(--ink4)}
+  .tebtn.solid{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  .tebtn.solid:hover{opacity:.86; color:var(--bg)}
+
+  /* 点「归类 →」时的悬浮弹窗（示意交互用） */
+  .ovl{
+    display:none; position:fixed; inset:0; z-index:70; background:rgba(24,24,20,.3);
+    align-items:flex-start; justify-content:center; padding:11vh 20px 30px; overflow-y:auto;
+  }
+  .ovl.on{display:flex}
+
+  /* 交互轻提示 */
+  .toast{
+    position:fixed; left:50%; bottom:30px; transform:translate(-50%, 14px); opacity:0; pointer-events:none;
+    background:#1A1A1A; color:#F2F2EC; font-size:11px; padding:8px 14px; border-radius:6px; letter-spacing:.02em;
+    transition:opacity .18s ease, transform .18s ease; z-index:90; white-space:nowrap;
+  }
+  .toast.on{opacity:1; transform:translate(-50%, 0)}
+
+  /* 说明区 */
+  .notes{width:min(1180px, calc(100vw - 48px)); margin:26px auto 0}
+  .notes h2{font-size:13px; font-weight:500; color:#3A3A36; letter-spacing:.02em; margin:0 0 12px; display:flex; align-items:center; gap:8px}
+  .notes h2::before{content:""; width:14px; height:1px; background:#8A887E}
+  .notegrid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .note{background:#FAFAF7; border:1px solid #DCDCD0; border-radius:10px; padding:15px 16px 13px}
+  .note-h{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+  .note-h h3{font-size:12.5px; font-weight:500; margin:0; color:#1A1A1A; letter-spacing:.01em}
+  .note ul{margin:0; padding:0 0 0 15px; list-style:disc}
+  .note li{font-size:11.5px; line-height:1.75; color:#5E5E5A}
+  .note li b{color:#2A2A26; font-weight:500}
+  .note code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; background:#EFEEE7; padding:1px 4px; border-radius:3px; color:#4A4A46}
+  .notes .foot{margin-top:12px; font-size:11px; color:#8A887E; line-height:1.7}
+  .notes .foot b{color:#5E5E5A; font-weight:500}
+  @media (max-width:860px){
+    .notegrid{grid-template-columns:1fr}
+    .demobar .tip{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="demobar">
+  <span class="bdot"></span>
+  <b>个人 PM · 修改示意图</b>
+  <span>待归类待办 · 置顶小卡片</span>
+  <span class="tip">可试：点卡片展开/收起 · 输入后回车添加 · 点圆圈完成 · 长按未完成条目拖动排序 · 点「归类 →」</span>
+</header>
+
+<!-- ===== 应用画面示意：项目墙 ===== -->
+<div class="screen">
+  <div class="topbar">
+    <span class="brand">Mariana</span>
+    <div class="tb-right">
+      <span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1.1a2 2 0 1 1 2.9 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+    </div>
+  </div>
+
+  <div class="wall">
+    <!-- ① 待归类待办：置顶小卡片按钮 + 展开浮层面板 -->
+    <div class="inboxwrap open" id="inboxWrap">
+      <button class="inboxcard" id="inboxBtn" aria-expanded="true">
+        <span class="ibico"><svg viewBox="0 0 24 24"><path d="M4 13.5 6.2 5.6A1.5 1.5 0 0 1 7.7 4.5h8.6a1.5 1.5 0 0 1 1.5 1.1L20 13.5v4a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M4 13.5h4.2l1.1 2h5.4l1.1-2H20"/></svg></span>
+        <span class="ibhead">
+          <span class="ibtitle">待归类待办</span>
+        </span>
+        <span class="ibcount" id="ibCount">4</span>
+        <svg class="ibchev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+        <span class="pin abs" style="top:-8px; right:-8px">1</span>
+      </button>
+
+      <div class="ibpanel" id="ibPanel">
+        <span class="pin abs" style="top:-9px; left:-9px; box-shadow:0 0 0 2px var(--panel)">2</span>
+        <span class="pin abs" style="top:66px; left:-9px; box-shadow:0 0 0 2px var(--panel)">3</span>
+        <div class="ibadd">
+          <input id="ibInput" placeholder="随手记一条，回车添加…" autocomplete="off">
+          <button class="ibaddbtn" id="ibAddBtn" title="添加">＋</button>
+        </div>
+        <div class="iblist" id="ibList"></div>
+      </div>
+    </div>
+
+    <!-- 项目墙原有内容 -->
+    <div class="shead"><span class="sname">展厅项目</span><span class="sact"><button>编辑</button></span></div>
+    <div class="grid">
+      <article class="card">
+        <div class="crow"><span class="clabel"><i></i>展厅项目</span><span class="date">12-31</span></div>
+        <h3 class="cname">CSSC</h3>
+        <p class="cgoal">接手lc的工作，做下后端维护</p>
+        <div class="cbot"><div class="prog"><i style="width:40%"></i></div><div class="cmeta"><span>40%</span><span class="sep">·</span><span>2 / 5</span></div></div>
+      </article>
+      <article class="card">
+        <div class="crow"><span class="clabel"><i></i>展厅项目</span><span class="date">01-10</span></div>
+        <h3 class="cname">展厅大屏触摸屏</h3>
+        <p class="cgoal">互动展项改版：选中态和手势</p>
+        <div class="cbot"><div class="prog"><i style="width:60%"></i></div><div class="cmeta"><span>60%</span><span class="sep">·</span><span>3 / 5</span></div></div>
+      </article>
+      <article class="card">
+        <div class="crow"><span class="clabel"><i></i>展厅项目</span><span class="date">02-15</span></div>
+        <h3 class="cname">核电展厅改造</h3>
+        <p class="cgoal">展项内容和旧屏适配</p>
+        <div class="cbot"><div class="prog"><i style="width:20%"></i></div><div class="cmeta"><span>20%</span><span class="sep">·</span><span>1 / 5</span></div></div>
+      </article>
+    </div>
+
+    <div class="shead"><span class="sname">个人品牌</span><span class="sact"><button>编辑</button></span></div>
+    <div class="grid">
+      <article class="card">
+        <div class="crow"><span class="clabel"><i></i>个人品牌</span><span class="date">01-20</span></div>
+        <h3 class="cname">个人作品集</h3>
+        <p class="cgoal">视觉设计作品整理上线</p>
+        <div class="cbot"><div class="prog"><i style="width:40%"></i></div><div class="cmeta"><span>40%</span><span class="sep">·</span><span>2 / 5</span></div></div>
+      </article>
+      <article class="card">
+        <div class="crow"><span class="clabel"><i></i>个人品牌</span><span class="date">02-01</span></div>
+        <h3 class="cname">小红书账号</h3>
+        <p class="cgoal">案例笔记模板和排期</p>
+        <div class="cbot"><div class="prog"><i style="width:25%"></i></div><div class="cmeta"><span>25%</span><span class="sep">·</span><span>1 / 4</span></div></div>
+      </article>
+      <article class="card">
+        <div class="crow"><span class="clabel"><i></i>个人品牌</span><span class="date">01-15</span></div>
+        <h3 class="cname">摄影副业</h3>
+        <p class="cgoal">约拍价目单和样片册</p>
+        <div class="cbot"><div class="prog"><i style="width:50%"></i></div><div class="cmeta"><span>50%</span><span class="sep">·</span><span>2 / 4</span></div></div>
+      </article>
+    </div>
+
+    <div class="wallacts">
+      <span class="newcat">＋ 新建分类</span>
+      <span class="newcat">＋ 新建项目</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 第二步：详细编辑 · 归类到项目 ===== -->
+<section class="stagewrap">
+  <h2>详细编辑 · 归类到项目</h2>
+  <div class="stage">
+    <div id="modalStageBox"></div>
+  </div>
+</section>
+
+<!-- ===== 说明 ===== -->
+<section class="notes">
+  <h2>这版加了什么</h2>
+  <div class="notegrid">
+    <article class="note">
+      <div class="note-h"><span class="pin">1</span><h3>置顶小卡片按钮：待归类待办</h3></div>
+      <ul>
+        <li>项目墙最上方左侧一张<b>单独的小卡片</b>（宽 440px，比一个项目卡略宽），只做待归类待办的入口：图标 + 标题 + 一句说明 + 右上角<b>总条数</b>（未完成、已完成的都算，因为都还没归类）。</li>
+        <li><b>始终置顶</b>：项目墙往下滚，它吸在顶栏下方一直能点到；分栏布局里贴在左栏顶部。</li>
+        <li>默认收起；<b>点一下展开</b>面板（浮层宽 560px，比卡片再宽一些），再点收起，展开状态记在本机。展开的面板是<b>浮层</b>，盖在下面的分类卡片上方，不挤动页面布局。</li>
+      </ul>
+    </article>
+    <article class="note">
+      <div class="note-h"><span class="pin">2</span><h3>只记内容，最快录入 + 点击完成</h3></div>
+      <ul>
+        <li>面板顶部只有一个输入框，<b>只填内容</b>：没有日期、优先级、标签、分类；回车或点 ＋ 就加一条，新加的排在最上面。</li>
+        <li>每行：⠿ 拖动点 + 圆圈 + 文字 + 「归类 →」+ ×（悬停出现，删除这一条）。</li>
+        <li>点一下圆圈切换完成：未完成 ↔ 已完成；已完成的划线变灰，<b>自动沉到底部「已完成」分组</b>，不和未完成混排。</li>
+      </ul>
+    </article>
+    <article class="note">
+      <div class="note-h"><span class="pin">3</span><h3>未完成条目长按拖动排序</h3></div>
+      <ul>
+        <li>和项目里的任务一致：在未完成条目上<b>长按约 0.26 秒</b>整行浮起，上下拖换位，松手保存顺序；点在圆圈、归类、× 上不会触发拖动。</li>
+        <li>只有<b>未完成</b>的能拖，已完成固定沉在底部；顺序按你拖的来，不会自动重排。</li>
+        <li>数据存在根级的 <code>S.inbox</code> 里（每条只有 id / 文字 / 是否完成 / 排序号 / 创建日），跟着现有云端同步走，本地和线上打开的是一份。</li>
+      </ul>
+    </article>
+    <article class="note">
+      <div class="note-h"><span class="pin">4</span><h3>详细编辑：归类到不同项目</h3></div>
+      <ul>
+        <li>无论未完成还是已完成，点条目右侧「归类 →」都弹出这个框；进来先带出这条的内容。</li>
+        <li><b>归类到项目是必选</b>：只列进行中和阶段性暂停的项目，按分类分组；取消不做任何改动。</li>
+        <li><b>完成状态原样带过去</b>：待归类里已完成的 → 目标项目里直接是已完成任务（计入进度）；未完成的 → 待办，之后可在项目里改进行中 / 阻塞。</li>
+        <li>「更多选项」默认收起，点开才显示优先级（默认中）/ 起止时间 / 标签 / 节点星标，不填就是普通任务。</li>
+        <li>点「归类到项目」后：这条<b>从待归类里移出</b>，出现在所选项目的任务列表里，项目卡片的完成数和进度同步更新。</li>
+      </ul>
+    </article>
+  </div>
+  <p class="foot">
+    除 ①②③④ 新增的待归类待办卡片和归类弹窗外，其余页面样式、间距、颜色、32px 网格都照搬线上现状；图里面板是展开示意，所以盖住了下方卡片一部分，收起时页面和现在完全一样。确认样式和这几条默认规则后，我再改 <code>pm/app.html</code>（顺带 <code>pm/sync.js</code> 兜底旧数据）并同步本地 / 线上 / GitHub 三处。<b>想调整直接说：卡片是否只放左侧一小块还是通栏、新加的排最上还是最下、已完成要不要固定沉底、归类弹窗要不要折叠「更多选项」。</b>
+  </p>
+</section>
+
+<!-- 交互弹窗（从上方面板点「归类 →」时出现） -->
+<div class="ovl" id="ovl"><div id="ovlBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 示意数据 ================= */
+let inbox = [
+  { id:'i1', text:'给展厅项目写一版新的介绍文案', done:false, ord:10, created:'12-30' },
+  { id:'i2', text:'整理这周和甲方开会的要点', done:false, ord:20, created:'12-30' },
+  { id:'i3', text:'想想个人网站首页的动效', done:false, ord:30, created:'12-29' },
+  { id:'i4', text:'把 CSSC 的会议纪要发群里', done:true, ord:10, created:'12-28' }
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+/* ================= 待归类列表 ================= */
+function sortedInbox(){
+  const un = inbox.filter(x => !x.done).sort((a,b) => a.ord - b.ord);
+  const dn = inbox.filter(x => x.done).sort((a,b) => a.ord - b.ord);
+  return { un, dn };
+}
+function rowHTML(it){
+  return `<div class="ibitem${it.done ? ' done' : ''}" data-iid="${it.id}">
+    <span class="ibgrip${it.done ? ' off' : ''}" title="${it.done ? '' : '长按拖动排序'}">⠿</span>
+    <button class="ibcheck${it.done ? ' done' : ''}" data-ichk="${it.id}" aria-label="切换完成"><svg viewBox="0 0 12 12"><path d="M1.5 6.5l3 3 6-7"/></svg></button>
+    <div class="ibtext">${esc(it.text)}</div>
+    <button class="ibgo" data-igo="${it.id}">归类 →</button>
+    <button class="ibdel" data-idel="${it.id}" title="删除">×</button>
+  </div>`;
+}
+function renderInbox(){
+  const { un, dn } = sortedInbox();
+  let html = un.map(it => rowHTML(it)).join('');
+  if(dn.length){
+    html += `<div class="ibsep">已完成 ${dn.length}</div>` + dn.map(it => rowHTML(it)).join('');
+  }
+  if(!un.length && !dn.length){
+    html = `<div class="ibempty">还没有待归类待办</div>`;
+  }
+  $('#ibList').innerHTML = html;
+  $('#ibCount').textContent = inbox.length;
+}
+
+/* 卡片展开 / 收起 */
+$('#inboxBtn').addEventListener('click', () => {
+  const wrap = $('#inboxWrap');
+  wrap.classList.toggle('open');
+  $('#inboxBtn').setAttribute('aria-expanded', wrap.classList.contains('open') ? 'true' : 'false');
+});
+
+/* 只填内容，回车 / ＋ 添加，新加的排最上面 */
+function addInbox(){
+  const inp = $('#ibInput');
+  const text = inp.value.trim();
+  if(!text){ inp.focus(); return; }
+  const minUn = Math.min(100, ...inbox.filter(x => !x.done).map(x => x.ord));
+  inbox.unshift({ id:'i' + Date.now(), text, done:false, ord:minUn - 10, created:'今天' });
+  inp.value = '';
+  renderInbox();
+  toast('已添加，排在第一条');
+}
+$('#ibAddBtn').addEventListener('click', addInbox);
+$('#ibInput').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); addInbox(); } });
+
+/* 勾选完成 / 删除 / 归类 */
+$('#ibList').addEventListener('click', e => {
+  const chk = e.target.closest('[data-ichk]');
+  if(chk){
+    const it = inbox.find(x => x.id === chk.dataset.ichk); if(!it) return;
+    it.done = !it.done;
+    renderInbox();
+    toast(it.done ? '已完成，沉到底部「已完成」' : '已恢复为未完成');
+    return;
+  }
+  const del = e.target.closest('[data-idel]');
+  if(del){
+    const it = inbox.find(x => x.id === del.dataset.idel); if(!it) return;
+    inbox = inbox.filter(x => x.id !== it.id);
+    renderInbox();
+    toast('已删除这一条');
+    return;
+  }
+  const go = e.target.closest('[data-igo]');
+  if(go){
+    const it = inbox.find(x => x.id === go.dataset.igo); if(!it) return;
+    openOverlay(it);
+  }
+});
+
+/* ================= 长按拖动排序（只有未完成能拖） ================= */
+const PRESS_MS = 260;
+let press = null, pressTimer = null, prevUserSelect = '';
+
+function cancelPress(){
+  clearTimeout(pressTimer);
+  if(!press) return;
+  press.row.classList.remove('ilift');
+  document.body.classList.remove('ibdragging');
+  press = null;
+}
+$('#ibList').addEventListener('pointerdown', e => {
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  if(e.target.closest('.ibcheck, .ibgo, .ibdel')) return;
+  const row = e.target.closest('.ibitem');
+  if(!row || row.classList.contains('done')) return;
+  cancelPress();
+  press = { row, x:e.clientX, y:e.clientY, id:e.pointerId, on:false, order0:sortedInbox().un.map(x => x.id).join(',') };
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(() => {
+    const d = press; if(!d) return;
+    d.on = true;
+    d.row.classList.add('ilift');
+    document.body.classList.add('ibdragging');
+    try{ d.row.setPointerCapture(d.id); }catch(err){}
+    try{ navigator.vibrate && navigator.vibrate(8); }catch(err){}
+  }, PRESS_MS);
+});
+document.addEventListener('pointermove', e => {
+  const d = press; if(!d) return;
+  if(!d.on){
+    if(Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8) cancelPress();
+    return;
+  }
+  e.preventDefault();
+  const list = $('#ibList');
+  const rows = [...list.querySelectorAll('.ibitem')].filter(el => el !== d.row && !el.classList.contains('done'));
+  let anchor = rows.find(el => {
+    const r = el.getBoundingClientRect();
+    return e.clientY < r.top + r.height / 2;
+  }) || null;
+  if(anchor){
+    if(anchor.previousElementSibling !== d.row) list.insertBefore(d.row, anchor);
+  } else {
+    const firstDone = list.querySelector('.ibsep');
+    if(firstDone){
+      if(d.row.nextElementSibling !== firstDone) list.insertBefore(d.row, firstDone);
+    } else if(list.lastElementChild !== d.row){
+      list.appendChild(d.row);
+    }
+  }
+});
+document.addEventListener('pointerup', () => {
+  const d = press; if(!d) return;
+  if(!d.on){ cancelPress(); return; }
+  clearTimeout(pressTimer);
+  press = null;
+  d.row.classList.remove('ilift');
+  document.body.classList.remove('ibdragging');
+  const ids = [...$('#ibList').querySelectorAll('.ibitem:not(.done)')].map(el => el.dataset.iid);
+  if(ids.join(',') === d.order0){ renderInbox(); return; }
+  ids.forEach((id, i) => {
+    const it = inbox.find(x => x.id === id);
+    if(it) it.ord = (i + 1) * 10;
+  });
+  renderInbox();
+  toast('已保存排序');
+});
+document.addEventListener('pointercancel', cancelPress);
+
+/* ================= 详细编辑 · 归类到项目 弹窗 ================= */
+const PROJECT_GROUPS = [
+  { cat:'展厅项目', list:['CSSC', '展厅大屏触摸屏', '核电展厅改造'] },
+  { cat:'个人品牌', list:['个人作品集', '小红书账号', '摄影副业'] }
+];
+function projectOptionsHTML(){
+  return PROJECT_GROUPS.map(g => `<optgroup label="${g.cat}">${g.list.map(n => `<option value="${n}">${n}</option>`).join('')}</optgroup>`).join('');
+}
+function modalHTML(it, extraOpen){
+  return `<div class="ibm${extraOpen ? ' extraopen' : ''}" data-mid="${esc(it.id)}">
+    <div class="ibm-head">
+      <h3>详细编辑 · 归类到项目</h3>
+      <button class="ibm-x" data-mclose title="关闭">×</button>
+    </div>
+    <div class="ibm-body">
+      <div class="ibm-field">
+        <label>内容</label>
+        <input class="ibm-title" value="${esc(it.text)}" placeholder="待办内容">
+      </div>
+      <div class="ibm-field">
+        <label>归类到项目 <em>*</em></label>
+        <span class="selwrap"><select class="ibm-proj">${projectOptionsHTML()}</select></span>
+      </div>
+      <div class="ibm-state">
+        <span class="ibm-state-k">完成状态</span>
+        ${it.done
+          ? `<span class="ibm-pill done">✓ 已完成</span>`
+          : `<span class="ibm-pill">待办</span>`}
+      </div>
+      <button class="ibm-more" data-mmore><span class="ar">▸</span>更多选项</button>
+      <div class="ibm-extra">
+        <div class="optrow">
+          <span class="olab">优先级</span>
+          <div class="seg"><button>高</button><button class="on">中</button><button>低</button></div>
+          <span class="olab">节点</span>
+          <button class="teNode">☆ 节点</button>
+        </div>
+        <div class="optrow">
+          <span class="olab">时间</span>
+          <span class="olab2">起</span><input class="din" placeholder="MM-DD" autocomplete="off">
+          <span class="tilde">~</span>
+          <span class="olab2">止</span><input class="din" placeholder="MM-DD" autocomplete="off">
+        </div>
+        <div class="optrow">
+          <span class="olab">标签</span>
+          <input class="tin" placeholder="手写，逗号分隔" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <div class="ibm-foot">
+      <button class="tebtn" data-mclose>取消</button>
+      <button class="tebtn solid" data-mok>归类到项目</button>
+    </div>
+  </div>`;
+}
+
+function renderStaticModal(){
+  const it = inbox.find(x => x.id === 'i4') || { id:'i4', text:'把 CSSC 的会议纪要发群里', done:true };
+  $('#modalStageBox').innerHTML = `<span class="pin abs" style="top:-9px; right:-9px">4</span>` + modalHTML(it, true);
+}
+function openOverlay(it){
+  $('#ovlBox').innerHTML = modalHTML(it, false);
+  $('#ovl').classList.add('on');
+}
+function closeOverlay(){ $('#ovl').classList.remove('on'); }
+
+/* 弹窗内交互（静态示意框和悬浮层共用） */
+document.addEventListener('click', e => {
+  /* 更多选项 */
+  const more = e.target.closest('[data-mmore]');
+  if(more){
+    const m = more.closest('.ibm');
+    m.classList.toggle('extraopen');
+    return;
+  }
+  /* 优先级分段 / 节点 */
+  const segBtn = e.target.closest('.seg button');
+  if(segBtn){
+    [...segBtn.parentElement.children].forEach(b => b.classList.remove('on'));
+    segBtn.classList.add('on');
+    return;
+  }
+  const node = e.target.closest('.teNode');
+  if(node){
+    node.classList.toggle('on');
+    node.textContent = node.classList.contains('on') ? '★ 节点' : '☆ 节点';
+    return;
+  }
+  /* 关闭 */
+  const close = e.target.closest('[data-mclose]');
+  if(close){
+    if(close.closest('#ovl')) closeOverlay();
+    else toast('已取消，不做任何改动');
+    return;
+  }
+  /* 确认归类 */
+  const ok = e.target.closest('[data-mok]');
+  if(ok){
+    const m = ok.closest('.ibm');
+    const id = m.dataset.mid;
+    const it = inbox.find(x => x.id === id);
+    const proj = m.querySelector('.ibm-proj').value;
+    const title = m.querySelector('.ibm-title').value.trim();
+    if(!title){ toast('内容不能为空'); return; }
+    if(it){
+      const wasDone = it.done;
+      inbox = inbox.filter(x => x.id !== id);
+      renderInbox();
+      toast(`已归类到「${proj}」：从待归类移出，${wasDone ? '保留已完成' : '状态为待办'}`);
+    } else {
+      toast(`已归类到「${proj}」`);
+    }
+    if(ok.closest('#ovl')) closeOverlay();
+    else {
+      /* 静态示意：归类后把示意弹窗还原成示例条目，便于反复试 */
+      setTimeout(renderStaticModal, 650);
+    }
+    return;
+  }
+});
+/* 点遮罩空白处关闭悬浮层 */
+$('#ovl').addEventListener('click', e => { if(e.target.id === 'ovl') closeOverlay(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeOverlay(); });
+
+/* ================= 初始化 ================= */
+renderInbox();
+renderStaticModal();
+</script>
+</body>
+</html>

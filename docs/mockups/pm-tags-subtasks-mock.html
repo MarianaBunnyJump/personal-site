@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人 PM · 修改示意图（标签下拉 + 子任务拆解）</title>
+<style>
+  :root{
+    --bg:#FAFAF7;
+    --panel:#FFFFFF;
+    --ink:#1A1A1A;
+    --ink2:#6E6E73;
+    --ink3:#97978F;
+    --ink4:#BEBEB6;
+    --line:#E3E3D9;
+    --line2:#D3D3C7;
+    --rule:#DCDCD0;
+    --hover:#F6F6F1;
+    --tray:#F3F3ED;
+    --accent:#B4462F;
+    --muted:#C3C3B8;
+    --shadow-panel:0 22px 60px rgba(24,24,20,.13);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:#EDECE5; color:var(--ink);
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+    padding-bottom:64px;
+  }
+  button{font-family:inherit; cursor:pointer; background:none; border:0; color:inherit; padding:0; outline:none}
+  input{font-family:inherit}
+  ::selection{background:rgba(180,70,47,.15)}
+
+  /* ===== 示意页外壳（不属于应用本体） ===== */
+  .demobar{
+    position:sticky; top:0; z-index:80; height:46px; display:flex; align-items:center; gap:10px;
+    padding:0 24px; background:#1B1B1A; color:#EDECE6; font-size:12px; letter-spacing:.02em;
+  }
+  .demobar .bdot{width:6px; height:6px; border-radius:50%; background:#E0785C; flex:0 0 auto}
+  .demobar b{font-weight:500}
+  .demobar .tip{margin-left:auto; font-size:11px; color:#9C9A92}
+
+  .screen{
+    width:min(1180px, calc(100vw - 48px));
+    margin:24px auto 0;
+    background-color:#FBFBF7;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(26,26,26,.05) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(90deg, rgba(26,26,26,.05) 0 1px, transparent 1px 32px);
+    border:1px solid var(--line2); border-radius:14px; overflow:hidden;
+    box-shadow:0 24px 60px rgba(24,24,20,.12);
+  }
+
+  /* ===== 应用本体样式（照搬 pm/app.html） ===== */
+  .topbar{
+    display:flex; align-items:center;
+    max-width:1120px; margin:0 auto; padding:0 28px; height:60px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{font-size:16px; font-weight:500; letter-spacing:-.02em; color:var(--ink)}
+  .tb-right{margin-left:auto; display:flex; align-items:center; gap:6px}
+  .icon{width:34px; height:34px; display:flex; align-items:center; justify-content:center; border-radius:6px; color:var(--ink3)}
+  .icon svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.4}
+
+  .detail{max-width:1120px; margin:0 auto; padding:34px 28px 120px}
+  .back{
+    font-size:12px; color:var(--ink2); text-decoration:none; display:inline-flex; width:fit-content;
+    align-items:center; gap:7px; padding:8px 15px 8px 10px; border:1px solid var(--line2); border-radius:8px;
+    background:var(--panel); line-height:1; letter-spacing:.02em; cursor:default;
+  }
+  .back svg{width:16px; height:16px; display:block; margin-top:-1px}
+  .dtitle{
+    font-size:26px; font-weight:500; letter-spacing:-.02em; line-height:1.35;
+    margin:20px 0 0; display:block; width:fit-content; max-width:100%; padding-bottom:3px;
+  }
+  .dgoal{font-size:12.5px; color:var(--ink2); line-height:1.6; margin:8px 0 0; display:block; width:fit-content; max-width:100%}
+  .dmeta{display:flex; align-items:center; gap:14px; margin-top:14px; font-size:11px; color:var(--ink3)}
+  .statwrap{display:inline-flex; align-items:center; gap:6px}
+  .dot{width:5px; height:5px; border-radius:50%; background:var(--accent); display:block}
+  .dprog{display:flex; align-items:flex-end; gap:14px; margin-top:24px}
+  .pnum{font-size:44px; line-height:.9; letter-spacing:-.03em; font-weight:400}
+  .pnum em{font-size:14px; font-style:normal; color:var(--ink4); margin-left:2px}
+  .pline{flex:1; padding-bottom:5px}
+  .prog{height:2px; background:var(--line); border-radius:1px; overflow:hidden}
+  .prog i{display:block; height:100%; background:var(--ink)}
+  .pline .pmeta{font-size:10.5px; color:var(--ink4); margin-top:9px; letter-spacing:.02em}
+
+  /* 输入区 */
+  .composer{margin-top:26px; border-top:1px solid var(--line2); padding-top:14px}
+  .addrow{display:flex; align-items:center; gap:10px}
+  .addrow input{flex:1; border:0; background:none; outline:none; font-size:13.5px; color:var(--ink); padding:7px 0}
+  .addrow input::placeholder{color:var(--ink4)}
+  .addbtn{font-size:11px; color:var(--ink2); border:1px solid var(--line2); border-radius:6px; padding:6px 13px}
+  .opts{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:7px; padding-bottom:13px; border-bottom:1px solid var(--line)}
+  .olab{font-size:10.5px; color:var(--ink4); margin-left:4px}
+  .olab2{font-size:10.5px; color:var(--ink4)}
+  .seg{display:flex; gap:2px}
+  .seg button{font-size:10.5px; color:var(--ink4); padding:4px 9px; border-radius:4px; letter-spacing:.02em}
+  .seg button.on{background:var(--hover); color:var(--ink)}
+  .din,.tin{
+    border:1px solid var(--line); background:transparent; border-radius:4px;
+    font-size:10.5px; color:var(--ink2); padding:4px 7px; outline:none; width:62px;
+  }
+  .din::placeholder,.tin::placeholder{color:var(--ink4)}
+  .tin{width:132px; padding-right:20px}
+  .tilde{font-size:10.5px; color:var(--ink4)}
+
+  /* ① 标签选择：输入框 + 下拉（新增） */
+  .tagpick{position:relative; display:inline-flex; align-items:center}
+  .tagpick .ar{position:absolute; right:7px; top:50%; transform:translateY(-50%); font-size:8px; color:var(--ink4); pointer-events:none}
+  .tagpick.open .tin{border-color:var(--ink4); background:var(--panel)}
+  .tagmenu{
+    display:none; position:absolute; z-index:40; top:calc(100% + 7px); left:-1px; width:192px;
+    background:var(--panel); border:1px solid var(--line2); border-radius:9px;
+    box-shadow:var(--shadow-panel); padding:6px;
+  }
+  .tagpick.open .tagmenu{display:block}
+  .tagmenu-list{max-height:150px; overflow-y:auto; overscroll-behavior:contain; padding-right:9px; scrollbar-width:none}
+  .tagmenu-list::-webkit-scrollbar{display:none}
+  /* 示意用的细滚动条（跟着列表滚动走；真实实现直接用浏览器原生滚动条） */
+  .sind{position:absolute; right:5px; width:4px; display:none; pointer-events:none}
+  .sind i{position:absolute; left:0; top:0; width:4px; border-radius:2px; background:#B4B4A6; display:block}
+  .tagmenu-list::-webkit-scrollbar{width:6px}
+  .tagmenu-list::-webkit-scrollbar-track{background:transparent}
+  .tagmenu-list::-webkit-scrollbar-thumb{background:var(--line2); border-radius:3px}
+  .tagmenu-list::-webkit-scrollbar-thumb:hover{background:var(--ink4)}
+  .tagopt{
+    width:100%; display:flex; align-items:center; gap:6px; text-align:left;
+    font-size:11.5px; color:var(--ink2); padding:6px 8px; border-radius:5px; line-height:1.3;
+  }
+  .tagopt:hover{background:var(--hover); color:var(--ink)}
+  .tagopt .tick{width:10px; font-size:10px; color:var(--accent); opacity:0; flex:0 0 auto}
+  .tagopt.on{color:var(--ink)}
+  .tagopt.on .tick{opacity:1}
+  .tagopt .tname{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .tagempty{font-size:10.5px; color:var(--ink4); padding:12px 8px; line-height:1.6}
+  .tagmenu-foot{margin-top:5px; padding:6px 8px 2px; border-top:1px solid var(--line); font-size:9.5px; color:var(--ink4); line-height:1.5}
+
+  /* 筛选行 */
+  .filters{display:flex; align-items:center; gap:12px; margin:14px 0 0; font-size:11px; flex-wrap:nowrap}
+  .fgrp{display:flex; align-items:center; gap:2px; flex-wrap:nowrap; flex:0 0 auto}
+  .fgrp button{font-size:11px; color:var(--ink3); letter-spacing:.01em; padding:4px 8px; border-radius:4px; line-height:1.2; white-space:nowrap}
+  .fgrp button.on{background:var(--tray); color:var(--ink)}
+  .flab{font-size:10px; color:var(--ink4); letter-spacing:.03em; flex:0 0 auto; margin-right:4px; user-select:none; white-space:nowrap}
+  .tagseg{flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; padding-left:12px; border-left:1px solid var(--line)}
+  .tagseg::-webkit-scrollbar{display:none}
+  .filters .right{margin-left:auto; display:flex; align-items:center; gap:14px; flex:0 0 auto}
+  .clear-all{font-size:10.5px; color:var(--ink4); padding:4px 8px; border-radius:4px}
+
+  /* 任务列表（照搬） */
+  .tlist{margin-top:6px}
+  .task{display:flex; align-items:center; gap:13px; min-height:48px; padding:9px 0; border-bottom:1px solid var(--line)}
+  .check{
+    flex:0 0 16px; width:16px; height:16px; border-radius:50%;
+    box-shadow:inset 0 0 0 1px var(--line2); display:flex; align-items:center; justify-content:center;
+  }
+  .check svg{width:9px; height:9px; stroke:currentColor; fill:none; stroke-width:2; display:none}
+  .check.done{background:var(--ink); box-shadow:none; color:var(--bg)}
+  .check.done svg{display:block}
+  .tmain{flex:1; min-width:0}
+  .ttitle{font-size:13.5px; color:var(--ink); line-height:1.5}
+  .ttitle.done{color:var(--ink4); text-decoration:line-through; text-decoration-color:var(--muted)}
+  .tsub{display:flex; align-items:baseline; gap:6px; margin-top:3px; font-size:10px; color:var(--ink4); letter-spacing:.02em}
+  .tmeta{display:flex; align-items:baseline; gap:9px; font-size:11px; color:var(--ink4); white-space:nowrap}
+  .tmeta .pri{font-size:10.5px; letter-spacing:.04em}
+  .tmeta .pri.p1{color:var(--ink2)}
+  .tdel{font-size:13px; color:var(--ink4); width:16px; text-align:center; opacity:0}
+  .task:hover .tdel{opacity:1}
+  .tdel:hover{color:var(--accent)}
+  .task.over{background:linear-gradient(90deg, rgba(180,70,47,.075), rgba(180,70,47,.012))}
+  .task.over .ttitle,.task.over .tmeta,.task.over .tmeta .pri,.task.over .tmeta .date{color:var(--accent)}
+  .task.over .tsub{color:var(--accent); opacity:.82}
+  .task.over .check{box-shadow:inset 0 0 0 1px rgba(180,70,47,.5)}
+
+  /* ④ 子任务折叠按钮（新增） */
+  .subtog{
+    position:relative; flex:0 0 auto; display:inline-flex; align-items:center; gap:3px;
+    font-size:10px; color:var(--ink3); letter-spacing:.02em; padding:3px 7px 3px 5px;
+    border:1px solid var(--line); border-radius:10px; background:transparent;
+  }
+  .subtog:hover{color:var(--ink2); border-color:var(--line2); background:var(--hover)}
+  .subtog svg{width:9px; height:9px; transition:transform .18s ease}
+  .subtog.closed svg{transform:rotate(-90deg)}
+
+  /* ③ 子任务列表（新增）：缩进 + 小字 + 无标签 + 按住 ⠿ 直接拖 */
+  .sublist{
+    position:relative;
+    margin:0 0 0 29px; padding:2px 0 3px 16px;
+    border-left:1px solid var(--line);
+  }
+  .task.sub{
+    position:relative; gap:9px; min-height:38px; padding:5px 0; border-bottom:1px solid var(--line);
+  }
+  .sgrip{
+    flex:0 0 12px; width:12px; font-size:12px; line-height:1; text-align:center; letter-spacing:-2px;
+    color:var(--ink4); opacity:.55; cursor:grab; user-select:none; touch-action:none;
+  }
+  .task.sub:hover .sgrip{opacity:1}
+  body.sdragging .sgrip{cursor:grabbing}
+  .task.sub:last-child{border-bottom:0}
+  .task.sub:hover .sdel{opacity:1}
+  .task.sub .check{flex:0 0 13px; width:13px; height:13px}
+  .task.sub .check svg{width:7px; height:7px}
+  .smain{flex:1; min-width:0}
+  .stitle{font-size:12px; line-height:1.5; color:var(--ink2)}
+  .stitle.done{color:var(--ink4); text-decoration:line-through; text-decoration-color:var(--muted)}
+  .ssub{margin-top:1px; font-size:9.5px; color:var(--ink4); letter-spacing:.02em}
+  .sdel{font-size:12px; color:var(--ink4); width:16px; text-align:center; opacity:0}
+  .sdel:hover{color:var(--accent)}
+  .task.sub.tlift{
+    z-index:9; background:var(--panel); border-radius:7px; border-bottom-color:transparent;
+    box-shadow:0 10px 22px rgba(24,24,20,.16), 0 0 0 1px var(--line2);
+    padding-left:8px; padding-right:8px; cursor:grabbing;
+  }
+  body.sdragging{cursor:grabbing}
+  body.sdragging *{user-select:none !important}
+
+  /* ② 任务拆解编辑面板（新增） */
+  .tedit{padding:14px 0 16px; border-bottom:1px solid var(--line)}
+  .tedit .teTitle{
+    width:100%; font-size:13.5px; color:var(--ink); padding:7px 9px; border:1px solid var(--line2);
+    border-radius:5px; background:var(--panel); outline:none;
+  }
+  .tedit .teTitle:focus{border-color:var(--ink4)}
+  .tedit .teopts{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:8px}
+  .teNode{font-size:10.5px; color:var(--ink3); padding:4px 8px; border-radius:4px}
+  .tebreak{margin-top:11px; padding:11px 12px 10px; border:1px dashed var(--line2); border-radius:8px; background:rgba(255,255,255,.55)}
+  .tebreak-h{display:flex; align-items:baseline; gap:8px; margin-bottom:6px}
+  .tebreak-t{font-size:11px; color:var(--ink2); letter-spacing:.02em}
+  .tebreak-hint{display:none}
+  .tebreak-row{position:relative; display:flex; align-items:center; gap:8px; padding:3px 0}
+  .tebreak-row.elift{
+    z-index:9; background:var(--panel); border-radius:6px;
+    box-shadow:0 8px 18px rgba(24,24,20,.14), 0 0 0 1px var(--line2);
+    padding-left:6px; padding-right:6px; margin-left:-6px; margin-right:-6px;
+  }
+  .tgrip{width:14px; flex:0 0 14px; color:var(--ink4); font-size:12px; line-height:1; text-align:center; cursor:grab; user-select:none; letter-spacing:-2px; touch-action:none}
+  .tgrip:hover{color:var(--ink3)}
+  body.edragging .tgrip{cursor:grabbing}
+  .tpoint{flex:0 0 13px; width:13px; height:13px; border-radius:50%; box-shadow:inset 0 0 0 1px var(--line2); display:flex; align-items:center; justify-content:center; cursor:pointer}
+  .tpoint:hover{box-shadow:inset 0 0 0 1px var(--ink4)}
+  .tpoint.done{background:var(--ink); box-shadow:none}
+  .tpoint.done::after{content:""; width:6px; height:3px; border-left:1.5px solid var(--bg); border-bottom:1.5px solid var(--bg); transform:rotate(-45deg) translate(0,-1px)}
+  .tebreak-in{flex:1; min-width:0; border:0; border-bottom:1px solid transparent; background:transparent; font-size:12px; color:var(--ink); padding:4px 2px; outline:none}
+  .tebreak-in:focus{border-bottom-color:var(--line2)}
+  .tebreak-in::placeholder{color:var(--ink4)}
+  .tebreak-x{font-size:13px; color:var(--ink4); width:18px; flex:0 0 18px; text-align:center}
+  .tebreak-x:hover{color:var(--accent)}
+  .tebreak-empty{display:none}
+  .tebreak-foot{display:flex; align-items:center; margin-top:8px; gap:8px}
+  .tebreak-add{font-size:10.5px; color:var(--ink3); border:1px dashed var(--line2); border-radius:5px; padding:5px 11px}
+  .tebreak-add:hover{color:var(--ink2); border-color:var(--ink4)}
+  .tebtns{margin-left:auto; display:flex; align-items:center; gap:6px}
+  .tebtn{font-size:10.5px; color:var(--ink3); padding:5px 11px; border:1px solid var(--line2); border-radius:5px; background:none}
+  .tebtn:hover{color:var(--ink); border-color:var(--ink4)}
+  .tebtn.solid{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+
+  /* 标注圆点 */
+  .pin{
+    display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%;
+    background:var(--accent); color:#FFF; font-size:9.5px; line-height:1; letter-spacing:0; flex:0 0 auto;
+    box-shadow:0 0 0 2px var(--bg);
+  }
+  .pin.abs{position:absolute; z-index:12}
+
+  /* 交互轻提示 */
+  .toast{
+    position:fixed; left:50%; bottom:30px; transform:translate(-50%, 14px); opacity:0; pointer-events:none;
+    background:#1A1A1A; color:#F2F2EC; font-size:11px; padding:8px 14px; border-radius:6px; letter-spacing:.02em;
+    transition:opacity .18s ease, transform .18s ease; z-index:90; white-space:nowrap;
+  }
+  .toast.on{opacity:1; transform:translate(-50%, 0)}
+
+  /* 说明区 */
+  .notes{width:min(1180px, calc(100vw - 48px)); margin:26px auto 0}
+  .notes h2{font-size:13px; font-weight:500; color:#3A3A36; letter-spacing:.02em; margin:0 0 12px; display:flex; align-items:center; gap:8px}
+  .notes h2::before{content:""; width:14px; height:1px; background:#8A887E}
+  .notegrid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .note{background:#FAFAF7; border:1px solid #DCDCD0; border-radius:10px; padding:15px 16px 13px}
+  .note-h{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+  .note-h h3{font-size:12.5px; font-weight:500; margin:0; color:#1A1A1A; letter-spacing:.01em}
+  .note ul{margin:0; padding:0 0 0 15px; list-style:disc}
+  .note li{font-size:11.5px; line-height:1.75; color:#5E5E5A}
+  .note li b{color:#2A2A26; font-weight:500}
+  .note code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; background:#EFEEE7; padding:1px 4px; border-radius:3px; color:#4A4A46}
+  .notes .foot{margin-top:12px; font-size:11px; color:#8A887E; line-height:1.7}
+  @media (max-width:860px){
+    .notegrid{grid-template-columns:1fr}
+    .demobar .tip{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="demobar">
+  <span class="bdot"></span>
+  <b>个人 PM · 修改示意图</b>
+  <span>标签下拉 + 子任务拆解</span>
+  <span class="tip">可试：点标签输入框 · 点子任务折叠按钮 · 双击任务拆解 · 按住 ⠿ 直接拖子任务</span>
+</header>
+
+<!-- ===== 应用画面示意 ===== -->
+<div class="screen">
+  <div class="topbar">
+    <span class="brand">Mariana</span>
+    <div class="tb-right">
+      <span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+    </div>
+  </div>
+
+  <div class="detail">
+    <a class="back"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 3.4 5.8 8l4.8 4.6"/></svg><span>项目墙</span></a>
+
+    <h1 class="dtitle">CSSC</h1>
+    <p class="dgoal">接手lc的工作，做下后端维护</p>
+
+    <div class="dmeta">
+      <span class="statwrap"><i class="dot"></i><span>进行中</span></span>
+      <span>目标 12-31</span>
+      <span>更新 刚刚</span>
+    </div>
+
+    <div class="dprog">
+      <div class="pnum">40<em>%</em></div>
+      <div class="pline">
+        <div class="prog"><i style="width:40%"></i></div>
+        <div class="pmeta">2 / 5 项完成</div>
+      </div>
+    </div>
+
+    <!-- 输入区 -->
+    <div class="composer" id="composer">
+      <div class="addrow">
+        <input placeholder="准备要做什么？" autocomplete="off">
+        <button class="addbtn">＋ 添加</button>
+      </div>
+      <div class="opts">
+        <span class="olab">优先级</span>
+        <div class="seg">
+          <button>高</button><button class="on">中</button><button>低</button>
+        </div>
+        <span class="olab">时间</span>
+        <span class="olab2">起</span>
+        <input class="din" placeholder="MM-DD" autocomplete="off">
+        <span class="tilde">~</span>
+        <span class="olab2">止</span>
+        <input class="din" placeholder="MM-DD" autocomplete="off">
+        <span class="olab">标签</span>
+        <span class="tagpick open" data-pick="composer" style="position:relative">
+          <input class="tin" id="composerTags" value="生活, 快乐" placeholder="手写或点选" autocomplete="off" style="width:150px">
+          <span class="ar">▾</span>
+          <div class="tagmenu" id="composerMenu">
+            <span class="pin abs" style="top:-9px; right:-9px; box-shadow:0 0 0 2px var(--panel)">1</span>
+            <div class="tagmenu-list" id="composerMenuList"></div>
+            <div class="tagmenu-foot">只列本项目已创建的标签；也可直接手写（逗号分隔）</div>
+          </div>
+        </span>
+        <button class="teNode">☆ 节点</button>
+      </div>
+    </div>
+
+    <!-- 筛选行（不变） -->
+    <div class="filters">
+      <div class="fgrp"><button class="on">全部</button><button>未完成</button><button>已完成</button></div>
+      <div class="fgrp"><button class="on">全部优先级</button><button>高</button><button>中</button><button>低</button></div>
+      <div class="fgrp tagseg" id="tagSeg"><span class="flab">标签</span><button class="on" data-ftag="">全部</button></div>
+      <div class="right">
+        <span class="flab">排序</span>
+        <div class="fgrp"><button>创建时间</button><button class="on">截止日期</button><button>手动</button></div>
+        <button class="clear-all">收纳已完成 2</button>
+      </div>
+    </div>
+
+    <!-- 任务列表 -->
+    <div class="tlist" id="tlist"></div>
+  </div>
+</div>
+
+<!-- ===== 说明 ===== -->
+<section class="notes">
+  <h2>这版改了什么</h2>
+  <div class="notegrid">
+    <article class="note">
+      <div class="note-h"><span class="pin">1</span><h3>标签：手写 + 下拉选已有</h3></div>
+      <ul>
+        <li>输入框照旧可以<b>手打</b>多个标签，逗号（中英文都行）分隔。</li>
+        <li>点一下或聚焦输入框，下方弹出下拉框：<b>浮层盖在下面内容上方，不挤动、不改变页面布局</b>；列表限高带滚动条，鼠标滚轮也能滚。</li>
+        <li>下拉里<b>只有这个项目已经创建过的标签</b>（从项目里的任务标签去重得来），和筛选栏那一排「标签」是同一份数据、实时同步：筛选栏多一个/少一个，下拉里立刻跟着变。</li>
+        <li>点已有标签等于加入输入框；再点一下取消（左侧 ✓ 表示已选）。打字时列表实时过滤。手写一个项目里没有的新标签，保存后筛选栏和下拉同时新增它。</li>
+        <li>原来输入框下面单独一行「常用标签」去掉，统一收进下拉；行内编辑里的标签框同样用这个下拉。</li>
+      </ul>
+    </article>
+    <article class="note">
+      <div class="note-h"><span class="pin">2</span><h3>双击任务 → 拆解子任务</h3></div>
+      <ul>
+        <li>双击任务进入行内编辑（沿用现在的双击编辑），面板里多一块<b>「子任务拆解」</b>。</li>
+        <li>每行：⠿ 拖动点（<b>按住 ⠿ 直接上下拖，不用长按；只有按 ⠿ 才能拖</b>）+ 小圆点（点一下切完成）+ 名称输入框 + × 移除；底部「＋ 添加子任务」加一行。拆解区不加解释文字，没子任务时就是空的。</li>
+        <li>子任务<b>只有名称和完成状态</b>，没有标签、优先级、日期；空名称保存时自动丢弃。</li>
+        <li>保存后回到列表；任务第一次拆出子任务时子列表自动展开。</li>
+      </ul>
+    </article>
+    <article class="note">
+      <div class="note-h"><span class="pin">3</span><h3>子任务列表：缩进 + 小字，默认展开</h3></div>
+      <ul>
+        <li>子任务缩进到父任务标题下方（左缩进 45px，左侧一条浅引导线），<b>默认展开</b>。</li>
+        <li>字号比任务小一档：标题 12px（任务 13.5px），状态小字 9.5px（任务 10px），勾选圈 13px（任务 16px），行高更紧凑。</li>
+        <li>和任务行同一套写法：圆圈勾选 + 标题 + 小字状态；已完成划线变灰。</li>
+        <li>子任务不参与标签筛选；父任务被筛掉时整组一起隐藏。</li>
+      </ul>
+    </article>
+    <article class="note">
+      <div class="note-h"><span class="pin">4</span><h3>手动收起 / 展开 + 子任务拖动排序</h3></div>
+      <ul>
+        <li>父任务行右侧一个小胶囊按钮「▾ 2/4」（已完成/总数）：点一下<b>收起</b>成「▸ 2/4」，再点展开；收起状态按任务各自记住。</li>
+        <li>子任务行左侧有个小 ⠿：<b>按住 ⠿ 直接拖</b>（不用长按，按在文字/圆圈上不会触发拖动），上下拖动换位；只在同一组子任务内排序，松手即生效。</li>
+        <li>已完成和未完成子任务都按你拖的顺序排，不会自动沉底（和父任务的排序规则不同）。</li>
+        <li>父任务原来的长按拖动排序保持不变；子任务不参与今日待办便签和日历。</li>
+      </ul>
+    </article>
+  </div>
+  <p class="foot">灰色背景与 32px 网格取自你截图里的皮肤；除标注 ①②③④ 的新增部分外，其余样式、间距、颜色均与线上一致。图里下拉框是展开示意，所以盖住了筛选栏一部分，正常收起状态页面布局和现在完全一样。确认后我再改 pm/app.html 并同步三处。</p>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 示意数据 ================= */
+const ST_LABEL = { todo:'待办', doing:'进行中', blocked:'阻塞', done:'已完成' };
+const PRI_LABEL = { 1:'高', 2:'中', 3:'低' };
+
+const state = {
+  editing: null,
+  editDraft: null,
+  tasks: [
+    {
+      id:'t1', title:'tripoAI生成一些创意性的3D模型然后给拓竹确认后发订单代打印',
+      st:'todo', pri:2, start:'12-15', due:'12-31', tags:['快乐','素材','设计'], subOpen:true,
+      subs:[
+        { id:'s1', title:'整理参考图和尺寸清单', done:false },
+        { id:'s2', title:'跑通 tripo 生成流程，确认导出格式', done:true },
+        { id:'s3', title:'找拓竹客服确认下单和打印周期', done:false },
+        { id:'s4', title:'收到样品后拍照归档', done:false }
+      ]
+    },
+    {
+      id:'t2', title:'前端 UI 编辑增加特殊项目类目的功能',
+      st:'todo', pri:2, start:'12-15', due:'12-31', tags:['工作','联调'], subOpen:false,
+      subs:[
+        { id:'s5', title:'梳理特殊类目的字段差异', done:false },
+        { id:'s6', title:'编辑面板加类目选择器', done:true }
+      ]
+    },
+    {
+      id:'t3', title:'整理文档，查验后端，和刘春核对',
+      st:'todo', pri:1, start:'12-18', due:'12-20', tags:['接手期','紧急','复盘'], subOpen:true,
+      subs:[
+        { id:'s7', title:'列一份要核对的接口清单', done:false },
+        { id:'s8', title:'把核对结果回写到项目文档', done:false }
+      ]
+    },
+    { id:'t4', title:'鱼缸学习开缸换水', st:'done', pri:1, start:'', due:'12-01', tags:['生活'], subOpen:true, subs:[] },
+    { id:'t5', title:'整理文档也整理书签栏', st:'done', pri:2, start:'12-01', due:'12-04', tags:['生活'], subOpen:true, subs:[] }
+  ]
+};
+
+/* ================= 工具 ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const splitTags = v => String(v).split(/[,，、]/).map(x => x.trim()).filter(Boolean);
+const dateLabel = t => [t.start, t.due].filter(Boolean).join(' ~ ');
+
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1600);
+}
+
+/* 项目已有标签：只从当前项目的任务里取，按首次出现顺序去重；
+   下拉框和筛选栏「标签」共用这一份，新增/改名/删除任务标签后自动同步 */
+function projectTags(){
+  const out = [];
+  state.tasks.forEach(t => (t.tags || []).forEach(g => { if(g && !out.includes(g)) out.push(g); }));
+  return out;
+}
+
+/* ================= 标签下拉 ================= */
+function parseTagValue(v){
+  const parts = splitTags(v);
+  const last = parts[parts.length - 1] || '';
+  const partial = last && !projectTags().includes(last) ? last : '';
+  const selected = partial ? parts.slice(0, -1) : parts;
+  return { selected, filter: partial };
+}
+
+function paintMenu(pick){
+  const inp = pick.querySelector('input');
+  const list = pick.querySelector('.tagmenu-list') || pick.querySelector('.tagmenu');
+  const { selected, filter } = parseTagValue(inp.value);
+  const all = projectTags();
+  const items = all.filter(g => !filter || g.includes(filter));
+  const scrollEl = pick.querySelector('.tagmenu-list');
+  const keepScroll = scrollEl ? scrollEl.scrollTop : 0;
+  list.innerHTML = items.length
+    ? items.map(g => `<button type="button" class="tagopt${selected.includes(g) ? ' on' : ''}" data-tag="${esc(g)}"><span class="tick">✓</span><span class="tname">${esc(g)}</span></button>`).join('')
+    : `<div class="tagempty">${all.length ? '项目里没有匹配「' + esc(filter) + '」的标签' : '这个项目还没有标签'}<br>直接手写保存后会新建，并出现在筛选栏</div>`;
+  if(scrollEl) scrollEl.scrollTop = keepScroll;
+  /* 细滚动条指示 */
+  const menu = pick.querySelector('.tagmenu');
+  let sind = menu.querySelector('.sind');
+  if(!sind){ sind = document.createElement('span'); sind.className = 'sind'; sind.innerHTML = '<i></i>'; menu.appendChild(sind); }
+  const upd = () => {
+    const over = list.scrollHeight > list.clientHeight + 1;
+    sind.style.display = over ? 'block' : 'none';
+    if(!over) return;
+    const th = Math.max(18, list.clientHeight * list.clientHeight / list.scrollHeight);
+    const y = (list.scrollTop / (list.scrollHeight - list.clientHeight)) * (list.clientHeight - th);
+    sind.style.top = (list.offsetTop + 4) + 'px';
+    sind.style.height = (list.clientHeight - 8) + 'px';
+    const bar = sind.firstChild;
+    bar.style.height = th + 'px';
+    bar.style.transform = 'translateY(' + y + 'px)';
+  };
+  upd();
+  if(!list._sb){ list._sb = true; list.addEventListener('scroll', () => { if(list._upd) list._upd(); }); }
+  list._upd = upd;
+}
+
+/* 下拉是浮层：盖在下方内容上，不占位、不改布局 */
+function syncComposerSpace(){}
+
+function closeTagMenus(except){
+  $$('.tagpick.open').forEach(p => { if(p !== except) p.classList.remove('open'); });
+}
+
+function openTagMenu(pick){
+  closeTagMenus(pick);
+  pick.classList.add('open');
+  paintMenu(pick);
+}
+
+function toggleTagInInput(inp, tag){
+  const parts = splitTags(inp.value);
+  const last = parts[parts.length - 1] || '';
+  const sel = last && !projectTags().includes(last) ? parts.slice(0, -1) : parts;
+  const i = sel.indexOf(tag);
+  if(i >= 0) sel.splice(i, 1); else sel.push(tag);
+  inp.value = sel.join(', ');
+}
+
+/* 筛选栏「标签」：跟 projectTags() 同步 */
+function renderFilters(){
+  const seg = $('#tagSeg');
+  if(!seg) return;
+  seg.innerHTML = `<span class="flab">标签</span><button class="on" data-ftag="">全部</button>`
+    + projectTags().map(g => `<button data-ftag="${esc(g)}">${esc(g)}</button>`).join('');
+}
+
+/* ================= 任务列表渲染 ================= */
+function subtaskRowHTML(s, parentId){
+  return `<div class="task sub${s.done ? ' sdone' : ''}" data-sid="${s.id}" data-parent="${parentId}">
+    <span class="sgrip" title="按住拖动排序">⠿</span>
+    <button class="check sm${s.done ? ' done' : ''}" data-scheck="${s.id}" aria-label="切换完成"><svg viewBox="0 0 12 12"><path d="M1.5 6.5l3 3 6-7"/></svg></button>
+    <div class="smain">
+      <div class="stitle${s.done ? ' done' : ''}">${esc(s.title)}</div>
+      <div class="ssub">${s.done ? '已完成' : '待办'}</div>
+    </div>
+    <button class="sdel" data-sdel="${s.id}" title="删除子任务">×</button>
+  </div>`;
+}
+
+function subListHTML(t){
+  if(!t.subs || !t.subs.length || !t.subOpen) return '';
+  return `<div class="sublist" data-subfor="${t.id}">
+    <span class="pin abs" style="left:-25px; top:10px">3</span>
+    ${t.subs.map(s => subtaskRowHTML(s, t.id)).join('')}
+  </div>`;
+}
+
+function taskRowHTML(t){
+  const done = t.st === 'done';
+  const tags = t.tags || [];
+  const subs = t.subs || [];
+  const subDone = subs.filter(s => s.done).length;
+  const dates = dateLabel(t);
+  return `<div class="task${done ? ' tdone' : ''}" data-id="${t.id}" title="双击可拆解子任务">
+      <button class="check${done ? ' done' : ''}" data-tcheck="${t.id}" aria-label="切换完成"><svg viewBox="0 0 12 12"><path d="M1.5 6.5l3 3 6-7"/></svg></button>
+      <div class="tmain">
+        <div class="ttitle${done ? ' done' : ''}">${esc(t.title)}</div>
+        <div class="tsub">${ST_LABEL[t.st] || '待办'}${tags.length ? ' · ' + tags.map(esc).join(' · ') : ''}</div>
+      </div>
+      ${subs.length ? `<button class="subtog${t.subOpen ? '' : ' closed'}" data-subtog="${t.id}" title="收起 / 展开子任务"><svg viewBox="0 0 10 10"><path d="M1.5 3l3.5 4 3.5-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${subDone}/${subs.length}</span>${t.id === 't2' ? '<span class="pin abs" style="top:-13px; right:-14px">4</span>' : ''}</button>` : ''}
+      <div class="tmeta">
+        ${t.pri ? `<span class="pri p${t.pri}">${PRI_LABEL[t.pri]}</span>` : ''}
+        ${dates ? `<span class="date">${esc(dates)}</span>` : ''}
+      </div>
+      <button class="tdel" data-tdel="${t.id}" title="删除任务">×</button>
+    </div>
+    ${subListHTML(t)}`;
+}
+
+function editHTML(t){
+  const d = state.editDraft;
+  const seg = ['todo','doing','blocked'].map(v => `<button type="button" data-edst="${v}" class="${d.st === v ? 'on' : ''}">${ST_LABEL[v]}</button>`).join('');
+  const subs = d.subs.map((s, i) => `<div class="tebreak-row" data-i="${i}">
+      <span class="tgrip" title="按住拖动排序">⠿</span>
+      <span class="tpoint${s.done ? ' done' : ''}" data-brkdone="${i}" title="切换完成"></span>
+      <input class="tebreak-in" value="${esc(s.title)}" placeholder="子任务名称" autocomplete="off">
+      <button type="button" class="tebreak-x" data-brkdel="${i}" title="移除">×</button>
+    </div>`).join('');
+  return `<div class="tedit" data-edit="${t.id}">
+      <input class="teTitle" value="${esc(d.title)}" placeholder="任务名称" autocomplete="off">
+      <div class="teopts">
+        <span class="olab">状态</span>
+        <div class="seg teStateSeg">${seg}</div>
+        <button type="button" class="teNode">☆ 节点</button>
+        <span class="olab">时间</span>
+        <span class="olab2">起</span>
+        <input class="din" data-edf="start" placeholder="MM-DD" value="${esc(d.start)}" autocomplete="off">
+        <span class="tilde">~</span>
+        <span class="olab2">止</span>
+        <input class="din" data-edf="due" placeholder="MM-DD" value="${esc(d.due)}" autocomplete="off">
+        <span class="olab">标签</span>
+        <span class="tagpick" data-pick="edit">
+          <input class="tin teTags" value="${esc(d.tagsText)}" placeholder="手写或点选" autocomplete="off">
+          <span class="ar">▾</span>
+          <div class="tagmenu"><div class="tagmenu-list"></div><div class="tagmenu-foot">只列本项目已创建的标签；也可直接手写</div></div>
+        </span>
+      </div>
+      <div class="tebreak">
+        <div class="tebreak-h">
+          <span class="tebreak-t">子任务拆解</span>
+          <span class="pin" style="margin-left:auto">2</span>
+        </div>
+        <div class="tebreak-list" id="breakList">
+          ${subs}
+        </div>
+        <div class="tebreak-foot">
+          <button type="button" class="tebreak-add" data-brkadd>＋ 添加子任务</button>
+          <div class="tebtns">
+            <button type="button" class="tebtn" data-edcancel>取消</button>
+            <button type="button" class="tebtn solid" data-edsave>保存</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderList(){
+  const html = state.tasks.map(t => state.editing === t.id ? editHTML(t) : taskRowHTML(t)).join('');
+  $('#tlist').innerHTML = html;
+  renderFilters();
+  if(state.editing){
+    const pick = $('#tlist .tagpick[data-pick="edit"]');
+    if(pick) paintMenu(pick);
+  }
+  const cp = $('.tagpick[data-pick="composer"]');
+  if(cp && cp.classList.contains('open')) paintMenu(cp);
+}
+
+/* ================= 编辑（双击拆解） ================= */
+function enterEdit(id){
+  const t = state.tasks.find(x => x.id === id);
+  if(!t) return;
+  state.editing = id;
+  state.editDraft = {
+    title: t.title, st: t.st, start: t.start || '', due: t.due || '',
+    tagsText: (t.tags || []).join(', '),
+    subs: (t.subs || []).map(s => ({ id: s.id, title: s.title, done: !!s.done }))
+  };
+  closeTagMenus();
+  renderList();
+}
+
+function saveEdit(){
+  const t = state.tasks.find(x => x.id === state.editing);
+  const d = state.editDraft;
+  if(!t || !d) return;
+  const title = d.title.trim();
+  if(title) t.title = title;
+  t.st = d.st;
+  t.start = d.start.trim();
+  t.due = d.due.trim();
+  t.tags = splitTags(d.tagsText);
+  const had = (t.subs || []).length > 0;
+  const next = [];
+  d.subs.forEach((s, i) => {
+    const tt = (s.title || '').trim();
+    if(!tt) return;
+    next.push({ id: s.id || ('s' + Date.now() + i), title: tt, done: !!s.done });
+  });
+  t.subs = next;
+  if(next.length && !had) t.subOpen = true;   // 新拆出来的默认展开
+  state.editing = null; state.editDraft = null;
+  closeTagMenus();
+  renderList();
+  toast('已保存');
+}
+
+/* ================= 事件绑定 ================= */
+const tlist = $('#tlist');
+
+/* 标签输入：聚焦/点击展开，输入过滤，点选项切换 */
+document.addEventListener('pointerdown', e => {
+  const opt = e.target.closest('.tagopt');
+  const pick = e.target.closest('.tagpick');
+  if(opt && pick){ e.preventDefault(); return; }   // 防失焦/选中文字，真正的切换放在 click 里
+  if(!pick) closeTagMenus();
+});
+document.addEventListener('focusin', e => {
+  const inp = e.target.closest('.tagpick input');
+  if(inp) openTagMenu(inp.closest('.tagpick'));
+});
+document.addEventListener('click', e => {
+  const opt = e.target.closest('.tagopt');
+  if(opt){
+    const pick = opt.closest('.tagpick');
+    toggleTagInInput(pick.querySelector('input'), opt.dataset.tag);
+    paintMenu(pick);
+    return;
+  }
+  const inp = e.target.closest('.tagpick input');
+  if(inp) openTagMenu(inp.closest('.tagpick'));
+});
+document.addEventListener('input', e => {
+  const inp = e.target.closest('.tagpick input');
+  if(inp){
+    const pick = inp.closest('.tagpick');
+    if(!pick.classList.contains('open')) pick.classList.add('open');
+    paintMenu(pick);
+    if(inp.classList.contains('teTags') && state.editDraft) state.editDraft.tagsText = inp.value;
+    return;
+  }
+  const d = state.editDraft;
+  if(!d) return;
+  if(e.target.matches('.tedit .teTitle')) d.title = e.target.value;
+  else if(e.target.matches('.tedit .teTags')) d.tagsText = e.target.value;
+  else if(e.target.matches('.tedit [data-edf]')) d[e.target.dataset.edf] = e.target.value;
+  else if(e.target.matches('.tebreak-in')){
+    const i = +e.target.closest('.tebreak-row').dataset.i;
+    if(d.subs[i]) d.subs[i].title = e.target.value;
+  }
+});
+
+/* 任务列表点击 */
+tlist.addEventListener('click', e => {
+  const tog = e.target.closest('[data-subtog]');
+  if(tog){
+    const t = state.tasks.find(x => x.id === tog.dataset.subtog);
+    if(t){ t.subOpen = !t.subOpen; renderList(); }
+    return;
+  }
+  const chk = e.target.closest('[data-tcheck]');
+  if(chk){
+    const t = state.tasks.find(x => x.id === chk.dataset.tcheck);
+    if(t){ t.st = t.st === 'done' ? 'todo' : 'done'; renderList(); }
+    return;
+  }
+  const schk = e.target.closest('[data-scheck]');
+  if(schk){
+    const t = state.tasks.find(x => (x.subs || []).some(s => s.id === schk.dataset.scheck));
+    const s = t && t.subs.find(s => s.id === schk.dataset.scheck);
+    if(s){ s.done = !s.done; renderList(); }
+    return;
+  }
+  const sdel = e.target.closest('[data-sdel]');
+  if(sdel){
+    const t = state.tasks.find(x => (x.subs || []).some(s => s.id === sdel.dataset.sdel));
+    if(t){ t.subs = t.subs.filter(s => s.id !== sdel.dataset.sdel); renderList(); toast('已删除子任务'); }
+    return;
+  }
+  /* 编辑面板 */
+  const ed = e.target.closest('.tedit');
+  if(ed && state.editDraft){
+    const d = state.editDraft;
+    const stb = e.target.closest('[data-edst]');
+    if(stb){
+      d.st = stb.dataset.edst;
+      $$('[data-edst]', ed).forEach(b => b.classList.toggle('on', b === stb));
+      return;
+    }
+    const bd = e.target.closest('[data-brkdone]');
+    if(bd){
+      const i = +bd.dataset.brkdone;
+      d.subs[i].done = !d.subs[i].done;
+      bd.classList.toggle('done', d.subs[i].done);
+      return;
+    }
+    const bx = e.target.closest('[data-brkdel]');
+    if(bx){
+      d.subs.splice(+bx.dataset.brkdel, 1);
+      renderList();
+      return;
+    }
+    if(e.target.closest('[data-brkadd]')){
+      d.subs.push({ id:null, title:'', done:false });
+      renderList();
+      const rows = $$('#tlist .tebreak-row');
+      const lastInp = rows.length && rows[rows.length - 1].querySelector('.tebreak-in');
+      if(lastInp) lastInp.focus();
+      return;
+    }
+    if(e.target.closest('[data-edsave]')){ saveEdit(); return; }
+    if(e.target.closest('[data-edcancel]')){
+      state.editing = null; state.editDraft = null; closeTagMenus(); renderList();
+      return;
+    }
+  }
+});
+
+/* 双击任务 → 拆解 */
+tlist.addEventListener('dblclick', e => {
+  if(Date.now() - justDragged < 400) return;
+  if(e.target.closest('.task.sub, .check, .sdel, .tdel, .tedit, input')) return;
+  const row = e.target.closest('.task');
+  if(!row || !row.dataset.id) return;
+  enterEdit(row.dataset.id);
+});
+
+/* ================= 子任务拖动排序：只认 ⠿ 手柄，按住直接拖（不用长按） ================= */
+let press = null, justDragged = 0;
+
+function cancelPress(){
+  const p = press;
+  press = null;
+  if(!p) return;
+  p.row.classList.remove('tlift');
+  p.row.classList.remove('elift');
+  document.body.classList.remove('sdragging');
+  document.body.classList.remove('edragging');
+  try{ p.row.releasePointerCapture(p.pid); }catch(err){}
+}
+
+function onDown(e){
+  /* 只有按住 ⠿ 才开始拖：行内拆解行（.tgrip）和列表子任务行（.sgrip）都一样 */
+  const grip = e.target.closest('.tgrip, .sgrip');
+  if(!grip) return;
+  const row = grip.closest('.tebreak-row, .task.sub');
+  if(!row) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  cancelPress();
+  const isEdit = row.classList.contains('tebreak-row');
+  const sibSel = isEdit ? '.tebreak-row' : '.task.sub';
+  press = {
+    row, pid:e.pointerId, isEdit, sibSel,
+    order0: $$(sibSel, row.parentNode).map(el => el === row ? '#self' : (el.dataset.sid || el.dataset.i)).join(',')
+  };
+  /* 按下即浮起，不需要计时 */
+  row.classList.add(isEdit ? 'elift' : 'tlift');
+  document.body.classList.add(isEdit ? 'edragging' : 'sdragging');
+  try{ row.setPointerCapture(p.pid); }catch(err){}
+}
+
+function onMove(e){
+  const p = press; if(!p) return;
+  e.preventDefault();
+  const list = p.row.parentNode;
+  const sibs = $$(p.sibSel, list).filter(el => el !== p.row);
+  const y = e.clientY;
+  const anchor = sibs.find(el => {
+    const r = el.getBoundingClientRect();
+    return y < r.top + r.height / 2;
+  }) || null;
+  if(anchor){
+    if(anchor.previousElementSibling !== p.row){
+      if(anchor.nextSibling) list.insertBefore(p.row, anchor);
+      else list.appendChild(p.row);
+    }
+  } else if(list.lastElementChild !== p.row) list.appendChild(p.row);
+  const sc = $('.screen').getBoundingClientRect();
+  if(y < sc.top + 40) window.scrollBy(0, -14);
+  else if(y > window.innerHeight - 40) window.scrollBy(0, 14);
+}
+
+function onUp(){
+  const p = press; if(!p) return;
+  const after = $$(p.sibSel, p.row.parentNode).map(el => el === p.row ? '#self' : (el.dataset.sid || el.dataset.i)).join(',');
+  cancelPress();
+  if(after === p.order0) return;
+  justDragged = Date.now();
+  if(p.isEdit){
+    /* 行内拆解：按拖动后的顺序重排草稿，再按新下标重画 */
+    const d = state.editDraft;
+    if(d && d.subs){
+      const old = d.subs.slice();
+      const idx = $$('.tebreak-row', p.row.parentNode).map(el => +el.dataset.i);
+      d.subs = idx.map(i => old[i]).filter(Boolean);
+      renderList();
+      toast('子任务顺序已调整（保存后生效）');
+    }
+    return;
+  }
+  const ids = $$('.task.sub', p.row.parentNode).map(el => el.dataset.sid);
+  const t = state.tasks.find(x => x.id === p.row.dataset.parent);
+  if(t && t.subs){
+    t.subs.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    toast('子任务顺序已保存（示意）');
+  }
+}
+
+tlist.addEventListener('pointerdown', onDown);
+window.addEventListener('pointermove', onMove);
+window.addEventListener('pointerup', onUp);
+window.addEventListener('pointercancel', cancelPress);
+
+/* ================= 初始化 ================= */
+enterEdit('t3');                       // 示意：第三条任务默认处在拆解编辑态
+const cp0 = $('.tagpick[data-pick="composer"]');
+cp0.classList.add('open');
+paintMenu(cp0);
+</script>
+</body>
+</html>
